@@ -53,6 +53,97 @@ Exemple de rédaction du champ « Pourquoi c'est manuel » (formulations attendu
 
 <!-- Les entrées `pending` vont ici, les plus récentes en haut. -->
 
+### 2026-11-27 — Créer le bucket academy-files
+
+**Statut** : `pending`
+
+**Pourquoi c'est manuel** : l'agent n'a accès ni au tableau de bord Supabase ni au projet en SQL ; un bucket se crée dans le tableau de bord (Storage), hors migration.
+
+**Bloque** : le code de l'étape 2b-3 (envoi et téléchargement des fichiers pédagogiques) et l'entrée « Appliquer les règles storage.objects de academy-files ».
+
+**Étapes** :
+
+1. Tableau de bord Supabase du projet → **Storage** → **New bucket**.
+2. Nom : `academy-files`.
+3. **Public bucket : désactivé** (bucket privé, aucun accès public).
+4. **Restrict file upload size for bucket** : activé, `10 MB`.
+5. **Allowed MIME types** : `application/pdf`, `image/png`, `image/jpeg`, `image/webp`, `text/markdown`, `text/plain`.
+6. Créer le bucket. Aucun fichier n'est à déposer à la main.
+
+**Vérification**, en lecture seule dans le SQL Editor :
+
+```sql
+select id, name, public, file_size_limit, allowed_mime_types
+from storage.buckets
+where id = 'academy-files';
+```
+
+Attendu : une ligne ; `public` = `false` ; `file_size_limit` = `10485760` ; `allowed_mime_types` contenant exactement les six types ci-dessus. Transmettre le résultat tel quel à l'agent.
+
+**Limite** : la limite de type du bucket porte sur le type **déclaré** par le navigateur ; elle double le contrôle du serveur sur le contenu réel, elle ne le remplace pas.
+
+*Écrit le 2026-11-27 par l'agent, sans exécution.*
+
+### 2026-11-27 — Appliquer les règles storage.objects de academy-files
+
+**Statut** : `pending`
+
+**Pourquoi c'est manuel** : l'agent n'a pas d'accès SQL au projet ; seul le SQL Editor peut créer ces règles sur la base réelle.
+
+**Ne pas versionner ces règles dans `supabase/migrations`** : décision de Vincent du 2026-11-27, car Supabase les appliquerait comme migrations. Elles sont consignées ici seulement, appliquées à la main.
+
+**Bloque** : le code de l'étape 2b-3 (envoi direct par jeton signé, téléchargement par URL signée, archivage par déplacement de l'objet).
+
+**Prérequis** : le bucket `academy-files` existe (entrée « Créer le bucket academy-files »).
+
+**Ce que font les règles** : sur `storage.objects`, pour le seul rôle `authenticated` et le seul bucket `academy-files`, lecture, création et mise à jour (le déplacement d'un objet en est une) limitées aux objets dont le **premier segment du chemin** est l'identifiant de l'utilisateur. Aucune règle `DELETE` : la suppression physique attend l'étape 8 (clé service-role). Aucune règle pour `anon`.
+
+**Étapes** :
+
+1. Ouvrir le SQL Editor du projet Supabase.
+2. **Contrôle préalable, en lecture seule** — attendu : aucune ligne.
+   ```sql
+   select policyname from pg_policies
+   where schemaname = 'storage' and tablename = 'objects'
+     and policyname like 'academy_files_%';
+   ```
+3. **Application**, en une seule exécution :
+   ```sql
+   begin;
+
+   drop policy if exists academy_files_select_own on storage.objects;
+   drop policy if exists academy_files_insert_own on storage.objects;
+   drop policy if exists academy_files_update_own on storage.objects;
+
+   create policy academy_files_select_own on storage.objects
+     for select to authenticated
+     using (bucket_id = 'academy-files' and (storage.foldername(name))[1] = auth.uid()::text);
+
+   create policy academy_files_insert_own on storage.objects
+     for insert to authenticated
+     with check (bucket_id = 'academy-files' and (storage.foldername(name))[1] = auth.uid()::text);
+
+   create policy academy_files_update_own on storage.objects
+     for update to authenticated
+     using (bucket_id = 'academy-files' and (storage.foldername(name))[1] = auth.uid()::text)
+     with check (bucket_id = 'academy-files' and (storage.foldername(name))[1] = auth.uid()::text);
+
+   commit;
+   ```
+   Si une erreur s'affiche (par exemple `must be owner of table objects`), s'arrêter et transmettre le message : la transaction est annulée. L'agent ne sait pas si le rôle du SQL Editor peut créer des règles sur `storage.objects` dans ce projet.
+4. **Contrôle après coup, en lecture seule** :
+   ```sql
+   select policyname, cmd, roles, qual, with_check
+   from pg_policies
+   where schemaname = 'storage' and tablename = 'objects'
+     and policyname like 'academy_files_%'
+   order by policyname;
+   ```
+
+**Vérification** : trois lignes, `academy_files_insert_own` (`INSERT`), `academy_files_select_own` (`SELECT`), `academy_files_update_own` (`UPDATE`), chacune pour `{authenticated}`, avec `bucket_id = 'academy-files'` et `foldername(name)` comparé à `auth.uid()` ; aucune règle `DELETE`. Transmettre le résultat tel quel à l'agent.
+
+*Écrit le 2026-11-27 par l'agent, sans exécution.*
+
 ### 2026-08-01 — Vérifier si la review TikTok est terminée, et durcir `/api/oauth/tiktok/status` si oui
 
 **Statut** : `pending`
@@ -90,6 +181,78 @@ Exemple de rédaction du champ « Pourquoi c'est manuel » (formulations attendu
 **Vérification** : connecté avec un compte non-reviewer, `/api/oauth/tiktok/status` doit continuer de répondre `200`. Avec le compte reviewer, elle doit répondre `403` une fois le durcissement appliqué. Et `grep -rn "tiktok/status" src/lib/supabase/proxy.ts` ne doit plus rien renvoyer.
 
 ## Archive (done)
+
+### 2026-11-27 — Appliquer la migration des colonnes fichiers des ressources pédagogiques
+
+**Statut** : `done` — 2026-11-27. Migration appliquée par Vincent, porteur du projet, dans le SQL Editor ; contrôles en lecture seule **conformes**. L'agent n'a exécuté aucune requête.
+
+**Pourquoi c'est manuel** : l'agent n'a pas d'accès SQL au projet ; seul le SQL Editor peut appliquer une migration sur la base réelle.
+
+**Bloquait** : le code de l'étape 2b-3 (fichiers pédagogiques), qui reste à écrire, et qui attend aussi le bucket et les règles `storage.objects` (deux entrées `pending` du même jour).
+
+**Migration** : `supabase/migrations/20261127130000_academy_resources_files.sql` — colonnes nullables `storage_path`, `mime_type`, `size_bytes`, `file_name` sur `academy_resources` ; `academy_resources_kind_known` et `academy_resources_kind_fields` remplacées explicitement (type `file`, trois cas de cohérence) ; neuf contraintes ajoutées (chemin non vide, forme `<user_id>/(live|archived)/<uuid>.<ext>`, premier segment égal à `user_id`, type MIME parmi six, taille de 1 octet à 10 Mo, extension conforme au type, nom d'origine non vide, 255 caractères, sans `/`, `\` ni caractère de contrôle) ; index unique partiel `academy_resources_storage_path_key`. Aucun `DROP` de table ou de colonne, aucun `DELETE`, aucun `grant`, `revoke` ni règle d'accès modifiés.
+
+**Étapes et résultats** — valeurs **obtenues** par Vincent, et non recopiées des attendus :
+
+1. **Requête 0, avant application**, en lecture seule :
+   ```sql
+   select
+     (select count(*) from pg_constraint
+       where conrelid = 'public.academy_resources'::regclass) as nb_contraintes,
+     (select pg_get_constraintdef(oid) from pg_constraint
+       where conrelid = 'public.academy_resources'::regclass
+         and conname = 'academy_resources_kind_known') as kind_known,
+     (select pg_get_constraintdef(oid) from pg_constraint
+       where conrelid = 'public.academy_resources'::regclass
+         and conname = 'academy_resources_kind_fields') as kind_fields;
+   ```
+   **Résultat obtenu** : `nb_contraintes` = `16` ; `kind_known` sans `file` ; `kind_fields` à deux cas — **conforme**. Les définitions n'ont pas été transmises mot pour mot.
+2. **Application** de la migration, dans le SQL Editor.
+3. **Requête 1, après application**, en lecture seule :
+   ```sql
+   select
+     (select count(*) from pg_constraint
+       where conrelid = 'public.academy_resources'::regclass) as nb_contraintes,
+     (select pg_get_constraintdef(oid) from pg_constraint
+       where conrelid = 'public.academy_resources'::regclass
+         and conname = 'academy_resources_kind_known') as kind_known,
+     (select pg_get_constraintdef(oid) from pg_constraint
+       where conrelid = 'public.academy_resources'::regclass
+         and conname = 'academy_resources_kind_fields') as kind_fields,
+     (select count(*) from information_schema.columns
+       where table_schema = 'public' and table_name = 'academy_resources'
+         and column_name in ('storage_path', 'mime_type', 'size_bytes', 'file_name')
+         and is_nullable = 'YES') as colonnes_fichier,
+     (select count(*) from pg_indexes
+       where schemaname = 'public' and tablename = 'academy_resources'
+         and indexname = 'academy_resources_storage_path_key'
+         and indexdef ilike '%unique%' and indexdef ilike '%storage_path is not null%') as index_storage_path_unique,
+     (select count(*) from public.academy_resources where kind = 'file') as lignes_file,
+     (select count(*) from public.academy_resources
+       where not (
+         (kind = 'link' and url is not null and body is null
+           and storage_path is null and mime_type is null and size_bytes is null and file_name is null)
+         or (kind = 'text' and body is not null and url is null
+           and storage_path is null and mime_type is null and size_bytes is null and file_name is null)
+         or (kind = 'file' and storage_path is not null and mime_type is not null
+           and size_bytes is not null and file_name is not null and url is null and body is null)
+       )) as lignes_invalides;
+   ```
+   **Résultat obtenu** — **conforme** :
+
+   | Colonne | Résultat |
+   | --- | --- |
+   | `nb_contraintes` | `25` |
+   | `kind_known` | avec `file` |
+   | `kind_fields` | à trois cas |
+   | `colonnes_fichier` | `4` |
+   | `index_storage_path_unique` | `1` |
+   | `lignes_file` | `0` |
+   | `lignes_invalides` | `0` |
+
+**Non fait** : la requête 2 (détail des 25 contraintes : `select conname, contype, pg_get_constraintdef(oid) from pg_constraint where conrelid = 'public.academy_resources'::regclass order by conname;`) **n'a pas été lancée** : les définitions des neuf contraintes ajoutées ne sont donc pas lues en base, seulement leur nombre. Aucun test fonctionnel ni d'isolation sur les colonnes fichiers — le code de 2b-3 reste à écrire.
+
+*Consigné le 2026-11-27 par l'agent, d'après les résultats transmis par Vincent.*
 
 ### 2026-11-27 — Contrôler à la main les ressources pédagogiques
 

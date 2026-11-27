@@ -199,13 +199,17 @@ Colonnes communes et droits identiques à la hiérarchie : `id`, `user_id`, `cre
 | Colonne | Rôle |
 |---|---|
 | `program_id`, `lesson_id` | parent, **un et un seul** (contrainte `academy_resources_one_parent`, `num_nonnulls(program_id, lesson_id) = 1`) ; chacun par une clé composite `academy_resources_<niveau>_fk`, `(x_id, user_id)` → `(id, user_id)`, en `on delete cascade`. Pas de rattachement aux matières, modules ni chapitres. |
-| `kind` | `link` ou `text` (`academy_resources_kind_known`) ; `academy_resources_kind_fields` : un lien a une `url` et pas de `body`, un texte a un `body` et pas d'`url` |
+| `kind` | `link`, `text` ou `file` (`academy_resources_kind_known`, élargie le 2026-11-27 par `20261127130000`) ; `academy_resources_kind_fields`, réécrite le même jour : un lien a une `url` et rien d'autre, un texte a un `body` et rien d'autre, un fichier a `storage_path`, `mime_type`, `size_bytes` et `file_name`, ni `url` ni `body` |
 | `title` | non vide, au plus 200 caractères |
 | `url` | `http` ou `https` sans espace (`academy_resources_url_http`), au plus 2 048 caractères, sans identifiants avant l'hôte (`academy_resources_url_no_credentials`, `'^https?://[^/?#]*@'` refusé) |
 | `body` | nul ou non vide, au plus 20 000 caractères |
 | `position` | `>= 0`, sans unicité |
+| `storage_path` | fichier seulement ; non vide ; forme `<user_id>/(live\|archived)/<uuid>.(pdf\|png\|jpg\|webp\|md\|txt)` (`academy_resources_storage_path_format`) ; premier segment égal à `user_id::text` (`academy_resources_storage_path_owner`) ; unique (index partiel `academy_resources_storage_path_key`). Le nom saisi n'entre jamais dans le chemin |
+| `mime_type` | fichier seulement ; parmi `application/pdf`, `image/png`, `image/jpeg`, `image/webp`, `text/markdown`, `text/plain` ; l'extension du chemin doit lui correspondre (`academy_resources_file_extension_matches`) |
+| `size_bytes` | fichier seulement ; de 1 à 10 485 760 octets (10 Mo) |
+| `file_name` | fichier seulement ; nom d'origine, pour l'affichage et le téléchargement ; non vide, 255 caractères au plus, sans `/`, `\` ni caractère de contrôle |
 
-Colonnes communes et droits identiques aux objectifs : `id`, `user_id`, `created_at`, `updated_at` (déclencheur `academy_resources_set_updated_at`), `deleted_at` ; `unique (id, user_id)` ; RLS ; `revoke all` avant le `grant` de `SELECT`, `INSERT`, `UPDATE` à `authenticated`, aucun `DELETE` ; trois policies `*_own`. Index partiels `(parent_id, position) where deleted_at is null and parent_id is not null`. Pas de fichier : l'étape 2b-3 devra élargir `academy_resources_kind_known`. Entité pédagogique, sans lien avec le module Ressources du cockpit (DEC-014).
+Colonnes communes et droits identiques aux objectifs : `id`, `user_id`, `created_at`, `updated_at` (déclencheur `academy_resources_set_updated_at`), `deleted_at` ; `unique (id, user_id)` ; RLS ; `revoke all` avant le `grant` de `SELECT`, `INSERT`, `UPDATE` à `authenticated`, aucun `DELETE` ; trois policies `*_own`. Index partiels `(parent_id, position) where deleted_at is null and parent_id is not null`. **Colonnes fichiers (étape 2b-3, partie 1)** : migration `supabase/migrations/20261127130000_academy_resources_files.sql`, appliquée à la main le 2026-11-27, contrôlée en lecture seule (25 contraintes, `kind_known` avec `file`, `kind_fields` à trois cas, 4 colonnes nullables, index unique partiel présent, 0 ligne `file`, 0 ligne invalide ; détail des 25 contraintes non lu en base) — entrée archivée de `MANUAL_ACTIONS.md`. **Aucun code ne lit ni n'écrit encore ces colonnes.** Le bucket privé `academy-files` et ses règles `storage.objects` (propriétaire par le premier segment du chemin, sans `DELETE`) restent à créer à la main — deux entrées `pending` ; ces règles ne sont pas versionnées dans `supabase/migrations`. Entité pédagogique, sans lien avec le module Ressources du cockpit (DEC-014).
 
 ## Privilèges des tables accédées par la seule clé service-role
 

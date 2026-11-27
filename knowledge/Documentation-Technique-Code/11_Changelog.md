@@ -7,6 +7,7 @@ Dernière mise à jour : 2026-11-24
 
 - [Rôle du document](#rôle-du-document)
 - [Format](#format)
+- [2026-11-27 (Academy : migration des colonnes fichiers des ressources)](#2026-11-27-academy--migration-des-colonnes-fichiers-des-ressources)
 - [2026-11-27 (Academy : ressources pédagogiques, création, archivage, restauration)](#2026-11-27-academy--ressources-pédagogiques-création-archivage-restauration)
 - [2026-11-27 (Academy : migration des ressources pédagogiques)](#2026-11-27-academy--migration-des-ressources-pédagogiques)
 - [2026-11-26 (Academy : objectifs pédagogiques, création, archivage, restauration)](#2026-11-26-academy--objectifs-pédagogiques-création-archivage-restauration)
@@ -93,6 +94,25 @@ Chaque entrée devrait préciser :
 - fichiers liés ;
 - impact ;
 - action de suivi si nécessaire.
+
+## 2026-11-27 (Academy : migration des colonnes fichiers des ressources)
+
+Type : base de données
+
+Résumé : étape 2b-3, partie 1, migration seule. `supabase/migrations/20261127130000_academy_resources_files.sql` ajoute à `academy_resources` les colonnes d'un fichier stocké dans Supabase Storage ; appliquée par Vincent dans le SQL Editor le 2026-11-27 ; contrôle conforme (16 contraintes avant, 25 après, `kind_known` avec `file`, `kind_fields` à trois cas, 4 colonnes, index unique partiel présent, 0 ligne `file`, 0 ligne invalide ; détail des contraintes non lu).
+
+- Colonnes nullables `storage_path`, `mime_type`, `size_bytes`, `file_name`.
+- `academy_resources_kind_known` et `academy_resources_kind_fields` remplacées explicitement dans la même transaction : type `file`, et trois cas de cohérence entre type et champs.
+- Neuf contraintes : chemin `<user_id>/(live|archived)/<uuid>.<ext>`, non vide, premier segment égal à `user_id` ; six types MIME ; 1 octet à 10 Mo ; extension conforme au type ; nom d'origine non vide, 255 caractères, sans `/`, `\` ni caractère de contrôle. Unicité du chemin par index partiel.
+- Droits inchangés : aucun `grant`, `revoke` ni règle d'accès modifiés.
+
+Fichiers liés :
+
+- `supabase/migrations/20261127130000_academy_resources_files.sql`
+- `MANUAL_ACTIONS.md` — entrée archivée « Appliquer la migration des colonnes fichiers des ressources pédagogiques » ; entrées `pending` « Créer le bucket academy-files » et « Appliquer les règles storage.objects de academy-files » (règles non versionnées dans `supabase/migrations`)
+- `knowledge/Documentation-Technique-Code/05_Database.md`, `06_Modules.md`, `suivi-chantiers-edifice.md` — chantier 8
+
+Impact : colonnes encore lues ni écrites par aucun code. Bucket et règles Storage à créer à la main ; code de 2b-3 à écrire.
 
 ## 2026-11-27 (Academy : ressources pédagogiques, création, archivage, restauration)
 

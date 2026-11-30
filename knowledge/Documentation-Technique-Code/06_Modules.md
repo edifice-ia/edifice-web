@@ -254,7 +254,7 @@ Le calcul de progression retenue est **implémenté deux fois** : `retainedObjec
 
 ### Personnel
 
-> **En pause depuis le 2026-11-22** — [Décisions](./03_Decisions.md) DEC-014. Les cinq modules à saisie manuelle décrits ci-dessous restent en service, dans l'état documenté ; aucun nouveau module n'est construit pendant la pause, Nutrition compris. Le volet Vitals, déjà en pause, le reste. Cette section décrit l'état du code, que la pause ne modifie pas.
+> **Repris le 2026-11-30, en version mobile** — [Décisions](./03_Decisions.md) DEC-017, qui lève la pause posée par DEC-014 le 2026-11-22. Le travail daily-brief non commité reste de côté et le module brief hors production, jusqu'à la vérification des journaux du cron en production. Le volet Vitals reste en pause.
 
 OS personnel distinct du cockpit éditorial : suivi d'énergie, sommeil, sport, objectifs, routines, journal et notes. Sert de surface de lecture pour des connecteurs de données externes et de croisement en lecture seule avec Trajectoire.
 
@@ -268,6 +268,18 @@ Fichiers clés :
 Le style UI est volontairement distinct des conventions `components/cockpit` (primitives locales, palette propre). Ce n'est pas une dette à corriger : le module Personnel n'est pas un module cockpit et ne doit pas être harmonisé avec lui.
 
 `PersonalModuleCard` et `PersonalEmptyState` vivent depuis le 2026-08-04 dans `app/interface/personnel/PersonalPrimitives.tsx`. Elles étaient définies dans `PersonalDashboardClient.tsx`, ce qui empêchait un panneau de module de vivre dans son propre fichier : le panneau aurait importé ses primitives depuis le dashboard, lequel importe le panneau — cycle. L'extraction a été faite en construisant Notes, et elle est la **préparation des modules suivants** du pôle : Journal, Habitudes et Tâches ont depuis suivi le même patron, Nutrition reste à faire — un fichier par module, important les deux primitives, enveloppé par `PersonalSection` côté aiguillage. `PersonalSection` est resté dans le dashboard : c'est le parent qui l'applique, un panneau n'en a pas besoin.
+
+**Coque mobile — sous `lg` (DEC-017, étape 3, 2026-11-30, non commitée).** Au-dessus de `lg`, la page est inchangée. En dessous, et sur `/interface/personnel` seulement :
+
+- `components/cockpit/HideBelowLgOnPersonnel.tsx`, composant client qui lit `usePathname()`, masque l'en-tête public et le pied de page (`app/layout.tsx`), la barre latérale et le bandeau de session (`CockpitShell`). Le conteneur est en `display: contents` partout ailleurs et au-dessus de `lg` : il ne crée aucune boîte, et l'en-tête `sticky` garde son bloc conteneur d'origine. `page.tsx` masque de même son `CockpitHeader` ;
+- `PersonalDashboardClient.tsx` porte à la place un **en-tête compact** collant (`PersonalMobileHeader` : « L'Édifice · Personnel » et un lien « Cockpit » vers `/interface`) et masque la barre d'onglets horizontale ;
+- `PersonalMobileNav.tsx` est une **barre de navigation basse** fixe, à cinq entrées : Aujourd'hui (l'onglet `summary`), Habitudes, Tâches, Calendrier, et Plus. Plus ouvre un panneau avec les sept autres onglets — Notes, Journal, Objectifs, Sport, Énergie, Sommeil, Sources — et un lien « Retour au cockpit ». Le panneau se ferme au choix d'un onglet, par Échap ou par un toucher hors du panneau. Le composant ne reçoit que des listes : la répartition vit dans `mobileNavPlacement`, un `Record<PersonalTab, …>`, si bien qu'un onglet ajouté sans place sur téléphone ne compile pas ;
+- **aucun onglet Brief** : le brief quotidien n'a pas d'interface, et DEC-017 le garde hors production ;
+- **Énergie et Sommeil sont dans Plus**, bien que la consigne de l'étape ne les cite pas : les en retirer les aurait rendus inaccessibles sur téléphone ;
+- **viewport** : `app/layout.tsx` exporte `width: device-width, initialScale: 1`, sans `maximumScale` ni `userScalable` — le zoom n'est pas bloqué. `page.tsx` y ajoute `viewportFit: "cover"`, que Next fusionne clé par clé avec celui du layout, pour que `env(safe-area-inset-*)` porte les marges de l'iPhone. La barre basse, l'en-tête compact et les marges latérales du dashboard s'en servent. `cover` est limité à cette page : appliqué au layout, il aurait fait passer le contenu des autres pages sous l'encoche en paysage ;
+- l'onglet actif reste dans `sessionStorage` : une URL par onglet n'est **pas** dans cette étape.
+
+**Vérifié** : lint, `tsc`, build, et les neuf scripts `*:check` existants ; balise viewport servie sur `/login` (`width=device-width, initial-scale=1`). **Non vérifié** : le rendu authentifié de `/interface/personnel`, faute de session dans le navigateur de l'agent, et le rendu sur un vrai iPhone. Le dépôt n'a aucun contrôle automatique des dimensions.
 
 **Onglet actif et hydratation.** L'onglet courant est mémorisé dans `sessionStorage` et lu par `useSyncExternalStore`, dont l'instantané serveur renvoie toujours `"summary"`. Ce détour est nécessaire : la valeur était auparavant lue dans l'initialiseur de `useState`, si bien que le rendu serveur (sans `window`) et le premier rendu client divergeaient sur la `className` des boutons d'onglet et sur le titre de section — erreur d'hydratation React à chaque rechargement suivant la visite d'un onglet autre que Résumé. Corrigé le 2026-08-04. Conséquence assumée : Résumé s'affiche brièvement avant la bascule sur l'onglet mémorisé. Porter l'onglet dans l'URL supprimerait ce clignotement et reste possible ; ce serait un changement de comportement, pas une correction.
 
@@ -652,7 +664,9 @@ Branchée le 2026-09-19. Objectifs est une **table unique**, comme Notes et Tâc
 
 ## Espace Academy — squelette, programmes, arbre et leçon ; création, archivage et restauration ; objectifs et ressources pédagogiques
 
-Troisième espace de la plateforme, priorité de développement depuis le 2026-11-22 : voir [Décisions](./03_Decisions.md) DEC-014 et DEC-015, et la cible dans [22-espaces-et-marques.md](../Documentation-Strategique/Markdown/22-espaces-et-marques.md).
+> **En pause depuis le 2026-11-30** — [Décisions](./03_Decisions.md) DEC-017. Le code décrit ci-dessous reste en service, dans l'état documenté ; aucune étape nouvelle n'est lancée pendant la pause.
+
+Troisième espace de la plateforme, priorité de développement du 2026-11-22 au 2026-11-30 : voir [Décisions](./03_Decisions.md) DEC-014 et DEC-015, et la cible dans [22-espaces-et-marques.md](../Documentation-Strategique/Markdown/22-espaces-et-marques.md).
 
 **État réel du code au 2026-11-24 : un squelette, sans aucune donnée** (étape 1 du chantier 8). Aucune route API, aucune table, aucune migration, aucun appel à un fournisseur d'IA. *Jusqu'au 2026-11-24, cette section disait « rien » : aucune route, aucun fichier, aucune entrée de registre — vérifié le 2026-11-22 par recherche sur « academy » dans tout le dépôt.*
 

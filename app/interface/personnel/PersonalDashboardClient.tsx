@@ -13,6 +13,7 @@ import type { CockpitCalendarTodayState } from "@/types/cockpit";
 import { PersonalGoalsPanel } from "./PersonalGoalsPanel";
 import { PersonalHabitsPanel } from "./PersonalHabitsPanel";
 import { PersonalJournalPanel } from "./PersonalJournalPanel";
+import { PersonalMobileNav } from "./PersonalMobileNav";
 import { PersonalNotesPanel } from "./PersonalNotesPanel";
 import { PersonalTasksPanel } from "./PersonalTasksPanel";
 import { PersonalEmptyState, PersonalModuleCard } from "./PersonalPrimitives";
@@ -473,6 +474,65 @@ function writeStoredActiveTab(tab: PersonalTab) {
   activeTabListeners.forEach((listener) => listener());
 }
 
+// Navigation sous lg (DEC-017, etape 3). Chaque onglet recoit exactement une
+// place : le Record l'impose au compilateur, si bien qu'un onglet ajoute a
+// PersonalTab sans place ici ne compile pas, et ne peut donc pas devenir
+// inaccessible sur telephone. `label` remplace le libelle desktop quand il est
+// donne. Aucun onglet « Brief » : le brief quotidien n'a pas d'interface, et
+// DEC-017 le garde hors production.
+const mobileNavPlacement: Record<
+  PersonalTab,
+  { group: "primary" | "more"; label?: string }
+> = {
+  summary: { group: "primary", label: "Aujourd'hui" },
+  routines: { group: "primary" },
+  tasks: { group: "primary" },
+  calendar: { group: "primary" },
+  notes: { group: "more" },
+  journal: { group: "more" },
+  goals: { group: "more" },
+  sport: { group: "more" },
+  energy: { group: "more" },
+  sleep: { group: "more" },
+  sources: { group: "more" },
+};
+
+function mobileTabsFor(group: "primary" | "more") {
+  // Ordre de mobileNavPlacement, et non de personalTabs : la barre basse suit
+  // l'usage quotidien, pas l'ordre des onglets desktop.
+  return (Object.keys(mobileNavPlacement) as PersonalTab[])
+    .filter((id) => mobileNavPlacement[id].group === group)
+    .map((id) => ({
+      id,
+      label:
+        mobileNavPlacement[id].label ??
+        personalTabs.find((tab) => tab.id === id)?.label ??
+        id,
+    }));
+}
+
+const mobilePrimaryTabs = mobileTabsFor("primary");
+const mobileMoreTabs = mobileTabsFor("more");
+
+// En-tete compact sous lg : remplace l'en-tete public, le bandeau de session et
+// le CockpitHeader, masques sur cette page par HideBelowLgOnPersonnel et par
+// page.tsx.
+function PersonalMobileHeader() {
+  return (
+    <div className="sticky top-0 z-20 -mx-4 mb-4 flex items-center justify-between gap-3 border-b border-[#1D2A44] bg-[#02060A]/95 px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur sm:-mx-6 sm:px-6 lg:hidden">
+      <p className="text-lg font-semibold text-[#F8FAFC]">
+        <span className="text-[#39E6D0]">L’Édifice</span> · Personnel
+      </p>
+      <Link
+        className="flex min-h-11 items-center rounded-md border border-[#1D2A44] px-3 text-sm font-semibold text-[#A7B0C0]"
+        href="/interface"
+      >
+        Cockpit
+      </Link>
+    </div>
+  );
+}
+
 export function PersonalTabs({
   activeTab,
   onSelect,
@@ -481,7 +541,7 @@ export function PersonalTabs({
   onSelect: (tab: PersonalTab) => void;
 }) {
   return (
-    <div className="sticky top-0 z-20 mb-6 -mx-2 overflow-x-auto border-b border-[#1D2A44] bg-[#02060A]/95 px-2 py-3 backdrop-blur">
+    <div className="sticky top-0 z-20 mb-6 -mx-2 hidden overflow-x-auto border-b border-[#1D2A44] bg-[#02060A]/95 px-2 py-3 backdrop-blur lg:block">
       <div className="flex min-w-max gap-2">
         {personalTabs.map((tab) => (
           <button
@@ -533,8 +593,15 @@ export function PersonalDashboardClient({
   const activeCopy = tabCopy[activeTab];
 
   return (
-    <div>
+    <div className="pb-[calc(5rem+env(safe-area-inset-bottom))] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] lg:p-0">
+      <PersonalMobileHeader />
       <PersonalTabs activeTab={activeTab} onSelect={selectTab} />
+      <PersonalMobileNav
+        activeTab={activeTab}
+        moreItems={mobileMoreTabs}
+        onSelect={selectTab}
+        primaryItems={mobilePrimaryTabs}
+      />
 
       {activeTab === "summary" ? (
         <PersonalSection description={activeCopy.description} title={activeCopy.title}>

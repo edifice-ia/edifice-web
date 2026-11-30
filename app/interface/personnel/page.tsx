@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { CockpitHeader } from "@/components/cockpit/CockpitHeader";
 import { readCalendarEventsForParisRange } from "@/lib/server/calendar/calendar-events-store";
 import type { CockpitCalendarTodayState } from "@/types/cockpit";
@@ -6,6 +6,13 @@ import { PersonalDashboardClient } from "./PersonalDashboardClient";
 
 export const metadata: Metadata = {
   title: "Personnel - L'Édifice",
+};
+
+// Fusionne avec le viewport du layout racine, cle par cle. "cover" fait
+// remonter les marges de securite de l'iPhone dans env(safe-area-inset-*),
+// dont la barre de navigation basse a besoin. Le zoom n'est pas bloque.
+export const viewport: Viewport = {
+  viewportFit: "cover",
 };
 
 const calendarReadFallback: CockpitCalendarTodayState = {
@@ -27,12 +34,15 @@ export default async function PersonnelPage() {
 
   return (
     <div>
-      <CockpitHeader
-        eyebrow="Personnel"
-        title="Personnel"
-        description="OS personnel pour suivre énergie, objectifs, routines, notes et décisions du quotidien."
-        status="Experimental"
-      />
+      {/* Sous lg, l'en-tete compact du dashboard le remplace. */}
+      <div className="hidden lg:block">
+        <CockpitHeader
+          eyebrow="Personnel"
+          title="Personnel"
+          description="OS personnel pour suivre énergie, objectifs, routines, notes et décisions du quotidien."
+          status="Experimental"
+        />
+      </div>
       <PersonalDashboardClient
         calendarToday={calendarToday}
         calendarUpcoming={calendarUpcoming}

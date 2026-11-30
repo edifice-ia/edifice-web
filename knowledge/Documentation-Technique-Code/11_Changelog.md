@@ -109,10 +109,10 @@ Résumé : étape 2b-3, partie 1, migration seule. `supabase/migrations/20261127
 Fichiers liés :
 
 - `supabase/migrations/20261127130000_academy_resources_files.sql`
-- `MANUAL_ACTIONS.md` — entrée archivée « Appliquer la migration des colonnes fichiers des ressources pédagogiques » ; entrées `pending` « Créer le bucket academy-files » et « Appliquer les règles storage.objects de academy-files » (règles non versionnées dans `supabase/migrations`)
+- `MANUAL_ACTIONS.md` — entrée archivée « Appliquer la migration des colonnes fichiers des ressources pédagogiques » ; entrées « Créer le bucket academy-files » et « Appliquer les règles storage.objects de academy-files » (règles non versionnées dans `supabase/migrations`), faites et archivées le 2026-11-30
 - `knowledge/Documentation-Technique-Code/05_Database.md`, `06_Modules.md`, `suivi-chantiers-edifice.md` — chantier 8
 
-Impact : colonnes encore lues ni écrites par aucun code. Bucket et règles Storage à créer à la main ; code de 2b-3 à écrire.
+Impact : colonnes encore lues ni écrites par aucun code. Storage : bucket privé `academy-files` créé (`public` = `false`, `10485760`, six types MIME ; première création sans limite de taille, corrigée) et trois règles `storage.objects` appliquées (`select`, `insert`, `update` pour `authenticated`, filtrées sur `bucket_id` et le premier segment du chemin égal à `auth.uid()` ; aucune règle `DELETE` ni `anon`), consignés le 2026-11-30 — entrées archivées de `MANUAL_ACTIONS.md`. Code de 2b-3 à écrire, puis test SQL d'isolation des fichiers.
 
 ## 2026-11-27 (Academy : ressources pédagogiques, création, archivage, restauration)
 

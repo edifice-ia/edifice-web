@@ -3,6 +3,7 @@ import { CockpitHeader } from "@/components/cockpit/CockpitHeader";
 import { readCalendarEventsForParisRange } from "@/lib/server/calendar/calendar-events-store";
 import type { CockpitCalendarTodayState } from "@/types/cockpit";
 import { PersonalDashboardClient } from "./PersonalDashboardClient";
+import styles from "./personnel-theme.module.css";
 
 export const metadata: Metadata = {
   title: "Personnel - L'Édifice",
@@ -33,7 +34,8 @@ export default async function PersonnelPage() {
   ]);
 
   return (
-    <div>
+    // Les tokens de couleur du pole sont scopes a ce conteneur.
+    <div className={styles.theme}>
       {/* Sous lg, l'en-tete compact du dashboard le remplace. */}
       <div className="hidden lg:block">
         <CockpitHeader

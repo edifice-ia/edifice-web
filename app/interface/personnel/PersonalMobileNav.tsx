@@ -60,18 +60,18 @@ export function PersonalMobileNav<T extends string>({
         <>
           <button
             aria-label="Fermer le menu Plus"
-            className="fixed inset-0 z-30 bg-[#02060A]/70"
+            className="fixed inset-0 z-30 bg-(--personnel-bar)/70"
             onClick={() => setMoreOpen(false)}
             tabIndex={-1}
             type="button"
           />
           <div
             aria-label="Autres sections du pôle Personnel"
-            className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 border-t border-[#1D2A44] bg-[#08111A] px-4 pb-4 pt-3"
+            className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 border-t border-(--personnel-border) bg-(--personnel-card) px-4 pb-4 pt-3"
             id={morePanelId}
             role="region"
           >
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#A7B0C0]">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-(--personnel-text-secondary)">
               Plus
             </p>
             <div className="mt-3 grid grid-cols-2 gap-2">
@@ -80,8 +80,8 @@ export function PersonalMobileNav<T extends string>({
                   aria-current={activeTab === item.id ? "page" : undefined}
                   className={`min-h-12 rounded-md border px-3 text-left text-base font-semibold ${
                     activeTab === item.id
-                      ? "border-[#39E6D0]/60 bg-[#39E6D0]/15 text-[#39E6D0]"
-                      : "border-[#1D2A44] bg-[#03070B] text-[#F8FAFC]"
+                      ? "border-(--personnel-accent)/60 bg-(--personnel-accent)/15 text-(--personnel-accent)"
+                      : "border-(--personnel-border) bg-(--personnel-page) text-(--personnel-text)"
                   }`}
                   key={item.id}
                   onClick={() => select(item.id)}
@@ -92,7 +92,7 @@ export function PersonalMobileNav<T extends string>({
               ))}
             </div>
             <Link
-              className="mt-3 flex min-h-12 items-center justify-center rounded-md border border-[#1D2A44] px-3 text-base font-semibold text-[#A7B0C0]"
+              className="mt-3 flex min-h-12 items-center justify-center rounded-md border border-(--personnel-border) px-3 text-base font-semibold text-(--personnel-text-secondary)"
               href="/interface"
             >
               Retour au cockpit
@@ -103,7 +103,7 @@ export function PersonalMobileNav<T extends string>({
 
       <nav
         aria-label="Navigation du pôle Personnel"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-[#1D2A44] bg-[#02060A]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-(--personnel-border) bg-(--personnel-bar)/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
       >
         <ul className="grid h-16 grid-cols-5">
           {primaryItems.map((item) => {
@@ -114,14 +114,14 @@ export function PersonalMobileNav<T extends string>({
                 <button
                   aria-current={active ? "page" : undefined}
                   className={`flex h-full w-full items-center justify-center px-1 text-xs font-semibold ${
-                    active ? "text-[#39E6D0]" : "text-[#A7B0C0]"
+                    active ? "text-(--personnel-accent)" : "text-(--personnel-text-secondary)"
                   }`}
                   onClick={() => select(item.id)}
                   type="button"
                 >
                   <span
                     className={`rounded-md px-2 py-1.5 ${
-                      active ? "bg-[#39E6D0]/15" : ""
+                      active ? "bg-(--personnel-accent)/15" : ""
                     }`}
                   >
                     {item.label}
@@ -135,14 +135,14 @@ export function PersonalMobileNav<T extends string>({
               aria-controls={moreOpen ? morePanelId : undefined}
               aria-expanded={moreOpen}
               className={`flex h-full w-full items-center justify-center px-1 text-xs font-semibold ${
-                moreOpen || moreIsActive ? "text-[#39E6D0]" : "text-[#A7B0C0]"
+                moreOpen || moreIsActive ? "text-(--personnel-accent)" : "text-(--personnel-text-secondary)"
               }`}
               onClick={() => setMoreOpen((open) => !open)}
               type="button"
             >
               <span
                 className={`rounded-md px-2 py-1.5 ${
-                  moreOpen || moreIsActive ? "bg-[#39E6D0]/15" : ""
+                  moreOpen || moreIsActive ? "bg-(--personnel-accent)/15" : ""
                 }`}
               >
                 Plus

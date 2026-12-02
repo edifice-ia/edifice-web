@@ -1,0 +1,47 @@
+/*
+ * Palette du pole Personnel — source unique (DEC-017, palette validee le
+ * 2026-12-01).
+ *
+ * Les variables sont scopees a la classe .theme, posee sur le conteneur de
+ * app/interface/personnel/page.tsx : elles n'existent ni dans :root ni ailleurs
+ * dans l'application. Le cockpit, le site public et globals.css ne sont pas
+ * concernes. Les composants les lisent par la syntaxe Tailwind v4
+ * `bg-(--personnel-card)`, opacite comprise (`bg-(--personnel-accent)/12`).
+ *
+ * Les elements fixes (barre basse, panneau Plus) heritent de ces variables par
+ * l'arbre DOM : le positionnement fixe ne change pas l'heritage CSS.
+ */
+.theme {
+  /* Palette validee */
+  --personnel-page: #03070b; /* fond de page, champs, etats vides */
+  --personnel-bar: #03070b; /* en-tete compact, barre d'onglets, barre basse */
+  --personnel-border: #1d2a44;
+  --personnel-section: #0b1420;
+  --personnel-card: #101b2a; /* cartes et boutons secondaires */
+  --personnel-text: #f8fafc;
+  --personnel-text-secondary: #a7b0c0;
+  --personnel-text-muted: #8b97a8;
+  --personnel-accent: #39e6d0; /* cases, onglet actif, focus ; etat fait a 12 % */
+  --personnel-alert: #fbbf24; /* fond a 12 %, bordure a 40 % */
+  --personnel-error: #f87171; /* messages d'erreur */
+
+  /*
+   * Hors palette validee : valeurs deja en place, conservees telles quelles
+   * pour ne rien changer sans decision. A trancher.
+   */
+  --personnel-error-text: #fecaca; /* texte des messages d'erreur */
+  --personnel-alert-text: #fde68a; /* texte des avertissements de categorie */
+  --personnel-neutral-text: #cbd5e1; /* badge de connecteur indisponible */
+  --personnel-progress-muted: #334155; /* barre de progression d'un objectif archive */
+}
+
+/*
+ * Focus : contour turquoise sur les elements interactifs de Personnel, au lieu
+ * du bleu que app/globals.css pose sur a, button et input. Regle non placee
+ * dans une couche CSS : elle l'emporte donc sur les utilitaires Tailwind, y
+ * compris `outline-none` des champs, qui recoivent ainsi le meme contour.
+ */
+.theme :where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--personnel-accent);
+  outline-offset: 2px;
+}

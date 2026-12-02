@@ -434,11 +434,11 @@ export function PersonalTasksPanel() {
       <PersonalModuleCard title="Nouvelle tâche">
         <div className="grid gap-3">
           <label className="grid gap-2">
-            <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#A7B0C0]">
+            <span className="text-xs font-semibold uppercase tracking-[0.14em] text-(--personnel-text-secondary)">
               Intitulé
             </span>
             <input
-              className="w-full rounded-md border border-[#1D2A44] bg-[#03070B] px-3 py-2 text-sm text-[#F8FAFC] outline-none transition focus:border-[#39E6D0]/60"
+              className="w-full rounded-md border border-(--personnel-border) bg-(--personnel-page) px-3 py-2 text-sm text-(--personnel-text) outline-none transition focus:border-(--personnel-accent)/60"
               maxLength={TASK_TITLE_MAX_LENGTH}
               onChange={(event) => setDraftTitle(event.target.value)}
               placeholder="Ce qu'il reste à faire"
@@ -449,11 +449,11 @@ export function PersonalTasksPanel() {
 
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="grid gap-2">
-              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#A7B0C0]">
+              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-(--personnel-text-secondary)">
                 Échéance (optionnelle)
               </span>
               <input
-                className="w-full rounded-md border border-[#1D2A44] bg-[#03070B] px-3 py-2 text-sm text-[#F8FAFC] outline-none transition focus:border-[#39E6D0]/60"
+                className="w-full rounded-md border border-(--personnel-border) bg-(--personnel-page) px-3 py-2 text-sm text-(--personnel-text) outline-none transition focus:border-(--personnel-accent)/60"
                 onChange={(event) => setDraftDueOn(event.target.value)}
                 type="date"
                 value={draftDueOn}
@@ -461,11 +461,11 @@ export function PersonalTasksPanel() {
             </label>
 
             <label className="grid gap-2">
-              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#A7B0C0]">
+              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-(--personnel-text-secondary)">
                 Contexte (optionnel)
               </span>
               <input
-                className="w-full rounded-md border border-[#1D2A44] bg-[#03070B] px-3 py-2 text-sm text-[#F8FAFC] outline-none transition focus:border-[#39E6D0]/60"
+                className="w-full rounded-md border border-(--personnel-border) bg-(--personnel-page) px-3 py-2 text-sm text-(--personnel-text) outline-none transition focus:border-(--personnel-accent)/60"
                 maxLength={TASK_CONTEXT_LABEL_MAX_LENGTH}
                 onChange={(event) => setDraftContext(event.target.value)}
                 placeholder="perso, pro…"
@@ -476,11 +476,11 @@ export function PersonalTasksPanel() {
           </div>
 
           {draftTouched && !draftCheck.ok ? (
-            <p className="text-sm text-[#fecaca]">{draftCheck.error}</p>
+            <p className="text-sm text-(--personnel-error-text)">{draftCheck.error}</p>
           ) : null}
 
           <button
-            className="justify-self-start rounded-md border border-[#39E6D0]/60 bg-[#39E6D0]/15 px-4 py-2 text-sm font-semibold text-[#39E6D0] transition hover:bg-[#39E6D0]/25 disabled:cursor-not-allowed disabled:opacity-40"
+            className="justify-self-start rounded-md border border-(--personnel-accent)/60 bg-(--personnel-accent)/15 px-4 py-2 text-sm font-semibold text-(--personnel-accent) transition hover:bg-(--personnel-accent)/25 disabled:cursor-not-allowed disabled:opacity-40"
             disabled={!canSubmitDraft}
             onClick={submitDraft}
             type="button"
@@ -491,21 +491,21 @@ export function PersonalTasksPanel() {
       </PersonalModuleCard>
 
       {error ? (
-        <div className="rounded-md border border-[#f87171]/40 bg-[#f87171]/10 p-4">
-          <p className="text-sm text-[#fecaca]">{error}</p>
+        <div className="rounded-md border border-(--personnel-error)/40 bg-(--personnel-error)/10 p-4">
+          <p className="text-sm text-(--personnel-error-text)">{error}</p>
         </div>
       ) : null}
 
       <PersonalModuleCard title="Tâches">
         {isLoading ? (
-          <p className="text-sm text-[#A7B0C0]">Chargement...</p>
+          <p className="text-sm text-(--personnel-text-secondary)">Chargement...</p>
         ) : tasks.length === 0 ? (
           <PersonalEmptyState source="Aucune tâche pour l'instant." />
         ) : (
           <div className="grid gap-3">
             {/* La charge en attente vient du serveur, comptee a la lecture.
                 Aucune colonne ne la persiste, donc elle ne peut pas se perimer. */}
-            <p className="text-sm text-[#A7B0C0]">
+            <p className="text-sm text-(--personnel-text-secondary)">
               {pendingCount} tâche{pendingCount > 1 ? "s" : ""} en attente sur{" "}
               {tasks.length}
             </p>
@@ -516,13 +516,13 @@ export function PersonalTasksPanel() {
 
                 return (
                   <li
-                    className="rounded-md border border-[#1D2A44] bg-[#08111A] p-4"
+                    className="rounded-md border border-(--personnel-border) bg-(--personnel-card) p-4"
                     key={task.id}
                   >
                     {editingId === task.id ? (
                       <div className="grid gap-3">
                         <input
-                          className="w-full rounded-md border border-[#1D2A44] bg-[#03070B] px-3 py-2 text-sm text-[#F8FAFC] outline-none transition focus:border-[#39E6D0]/60"
+                          className="w-full rounded-md border border-(--personnel-border) bg-(--personnel-page) px-3 py-2 text-sm text-(--personnel-text) outline-none transition focus:border-(--personnel-accent)/60"
                           maxLength={TASK_TITLE_MAX_LENGTH}
                           onChange={(event) => setEditingTitle(event.target.value)}
                           type="text"
@@ -530,13 +530,13 @@ export function PersonalTasksPanel() {
                         />
                         <div className="grid gap-3 sm:grid-cols-2">
                           <input
-                            className="w-full rounded-md border border-[#1D2A44] bg-[#03070B] px-3 py-2 text-sm text-[#F8FAFC] outline-none transition focus:border-[#39E6D0]/60"
+                            className="w-full rounded-md border border-(--personnel-border) bg-(--personnel-page) px-3 py-2 text-sm text-(--personnel-text) outline-none transition focus:border-(--personnel-accent)/60"
                             onChange={(event) => setEditingDueOn(event.target.value)}
                             type="date"
                             value={editingDueOn}
                           />
                           <input
-                            className="w-full rounded-md border border-[#1D2A44] bg-[#03070B] px-3 py-2 text-sm text-[#F8FAFC] outline-none transition focus:border-[#39E6D0]/60"
+                            className="w-full rounded-md border border-(--personnel-border) bg-(--personnel-page) px-3 py-2 text-sm text-(--personnel-text) outline-none transition focus:border-(--personnel-accent)/60"
                             maxLength={TASK_CONTEXT_LABEL_MAX_LENGTH}
                             onChange={(event) => setEditingContext(event.target.value)}
                             placeholder="perso, pro…"
@@ -546,7 +546,7 @@ export function PersonalTasksPanel() {
                         </div>
                         <div className="flex flex-wrap gap-2">
                           <button
-                            className="rounded-md border border-[#39E6D0]/60 bg-[#39E6D0]/15 px-3 py-1.5 text-sm font-semibold text-[#39E6D0] transition hover:bg-[#39E6D0]/25 disabled:cursor-not-allowed disabled:opacity-40"
+                            className="rounded-md border border-(--personnel-accent)/60 bg-(--personnel-accent)/15 px-3 py-1.5 text-sm font-semibold text-(--personnel-accent) transition hover:bg-(--personnel-accent)/25 disabled:cursor-not-allowed disabled:opacity-40"
                             disabled={isSubmitting}
                             onClick={() => submitEdit(task.id)}
                             type="button"
@@ -554,7 +554,7 @@ export function PersonalTasksPanel() {
                             Enregistrer
                           </button>
                           <button
-                            className="rounded-md border border-[#1D2A44] bg-[#08111A] px-3 py-1.5 text-sm font-semibold text-[#A7B0C0] transition hover:text-[#F8FAFC]"
+                            className="rounded-md border border-(--personnel-border) bg-(--personnel-card) px-3 py-1.5 text-sm font-semibold text-(--personnel-text-secondary) transition hover:text-(--personnel-text)"
                             disabled={isSubmitting}
                             onClick={() => setEditingId(null)}
                             type="button"
@@ -574,7 +574,7 @@ export function PersonalTasksPanel() {
                                   : "Marquer comme faite"
                               }
                               checked={task.status === "done"}
-                              className="mt-1 h-4 w-4 accent-[#39E6D0]"
+                              className="mt-1 h-4 w-4 accent-(--personnel-accent)"
                               disabled={isSubmitting}
                               onChange={() => toggleStatus(task)}
                               type="checkbox"
@@ -583,20 +583,20 @@ export function PersonalTasksPanel() {
                               <span
                                 className={`block text-sm font-semibold ${
                                   task.status === "done"
-                                    ? "text-[#64748b] line-through"
-                                    : "text-[#F8FAFC]"
+                                    ? "text-(--personnel-text-muted) line-through"
+                                    : "text-(--personnel-text)"
                                 }`}
                               >
                                 {task.title}
                               </span>
-                              <span className="mt-1 block text-xs text-[#64748b]">
+                              <span className="mt-1 block text-xs text-(--personnel-text-muted)">
                                 {task.dueOn ? (
                                   <span
                                     className={
                                       due === "overdue"
-                                        ? "text-[#fecaca]"
+                                        ? "text-(--personnel-error-text)"
                                         : due === "today"
-                                          ? "text-[#fbbf24]"
+                                          ? "text-(--personnel-alert)"
                                           : undefined
                                     }
                                   >
@@ -617,7 +617,7 @@ export function PersonalTasksPanel() {
 
                           <div className="flex flex-wrap gap-2">
                             <button
-                              className="rounded-md border border-[#1D2A44] bg-[#08111A] px-3 py-1.5 text-sm font-semibold text-[#A7B0C0] transition hover:border-[#39E6D0]/40 hover:text-[#F8FAFC]"
+                              className="rounded-md border border-(--personnel-border) bg-(--personnel-card) px-3 py-1.5 text-sm font-semibold text-(--personnel-text-secondary) transition hover:border-(--personnel-accent)/40 hover:text-(--personnel-text)"
                               disabled={isSubmitting}
                               onClick={() => startEditing(task)}
                               type="button"
@@ -625,7 +625,7 @@ export function PersonalTasksPanel() {
                               Modifier
                             </button>
                             <button
-                              className="rounded-md border border-[#1D2A44] bg-[#08111A] px-3 py-1.5 text-sm font-semibold text-[#A7B0C0] transition hover:border-[#f59e0b]/40 hover:text-[#F8FAFC]"
+                              className="rounded-md border border-(--personnel-border) bg-(--personnel-card) px-3 py-1.5 text-sm font-semibold text-(--personnel-text-secondary) transition hover:border-(--personnel-alert)/40 hover:text-(--personnel-text)"
                               disabled={isSubmitting}
                               onClick={() => setConfirmingArchiveId(task.id)}
                               type="button"
@@ -636,13 +636,13 @@ export function PersonalTasksPanel() {
                         </div>
 
                         {confirmingArchiveId === task.id ? (
-                          <div className="flex flex-wrap items-center gap-3 rounded-md border border-[#f59e0b]/40 bg-[#f59e0b]/10 p-3">
-                            <p className="text-sm text-[#fbbf24]">
+                          <div className="flex flex-wrap items-center gap-3 rounded-md border border-(--personnel-alert)/40 bg-(--personnel-alert)/12 p-3">
+                            <p className="text-sm text-(--personnel-alert)">
                               Confirmer l&apos;archivage ? La tâche reste restaurable.
                             </p>
                             <div className="flex flex-wrap gap-2">
                               <button
-                                className="rounded-md border border-[#f59e0b]/50 bg-[#f59e0b]/15 px-3 py-1.5 text-sm font-semibold text-[#fbbf24] transition hover:bg-[#f59e0b]/25 disabled:cursor-not-allowed disabled:opacity-40"
+                                className="rounded-md border border-(--personnel-alert)/40 bg-(--personnel-alert)/12 px-3 py-1.5 text-sm font-semibold text-(--personnel-alert) transition hover:bg-(--personnel-alert)/25 disabled:cursor-not-allowed disabled:opacity-40"
                                 disabled={isSubmitting}
                                 onClick={() => archiveTask(task.id)}
                                 type="button"
@@ -650,7 +650,7 @@ export function PersonalTasksPanel() {
                                 Archiver
                               </button>
                               <button
-                                className="rounded-md border border-[#1D2A44] bg-[#08111A] px-3 py-1.5 text-sm font-semibold text-[#A7B0C0] transition hover:text-[#F8FAFC]"
+                                className="rounded-md border border-(--personnel-border) bg-(--personnel-card) px-3 py-1.5 text-sm font-semibold text-(--personnel-text-secondary) transition hover:text-(--personnel-text)"
                                 disabled={isSubmitting}
                                 onClick={() => setConfirmingArchiveId(null)}
                                 type="button"
@@ -678,7 +678,7 @@ export function PersonalTasksPanel() {
       {archivedCount > 0 || showArchived ? (
         <div className="grid gap-3">
           <button
-            className="justify-self-start rounded-md border border-[#1D2A44] bg-[#08111A] px-3 py-1.5 text-sm font-semibold text-[#A7B0C0] transition hover:border-[#39E6D0]/40 hover:text-[#F8FAFC]"
+            className="justify-self-start rounded-md border border-(--personnel-border) bg-(--personnel-card) px-3 py-1.5 text-sm font-semibold text-(--personnel-text-secondary) transition hover:border-(--personnel-accent)/40 hover:text-(--personnel-text)"
             onClick={() => (showArchived ? setShowArchived(false) : openArchives())}
             type="button"
           >
@@ -688,22 +688,22 @@ export function PersonalTasksPanel() {
           {showArchived ? (
             <PersonalModuleCard title="Archives">
               {isLoadingArchived ? (
-                <p className="text-sm text-[#A7B0C0]">Chargement...</p>
+                <p className="text-sm text-(--personnel-text-secondary)">Chargement...</p>
               ) : archivedTasks.length === 0 ? (
                 <PersonalEmptyState source="Aucune tâche archivée." />
               ) : (
                 <ul className="grid gap-3">
                   {archivedTasks.map((task) => (
                     <li
-                      className="rounded-md border border-dashed border-[#1D2A44] bg-[#03070B] p-4"
+                      className="rounded-md border border-dashed border-(--personnel-border) bg-(--personnel-page) p-4"
                       key={task.id}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="text-sm font-semibold text-[#A7B0C0]">
+                          <p className="text-sm font-semibold text-(--personnel-text-secondary)">
                             {task.title}
                           </p>
-                          <p className="mt-1 text-xs text-[#64748b]">
+                          <p className="mt-1 text-xs text-(--personnel-text-muted)">
                             {task.status === "done" ? "Faite" : "À faire"}
                             {task.dueOn ? ` · ${formatDueOn(task.dueOn)}` : ""}
                             {task.contextLabel ? ` · ${task.contextLabel}` : ""} · archivée
@@ -712,7 +712,7 @@ export function PersonalTasksPanel() {
                         </div>
                         <div className="flex flex-wrap gap-2">
                           <button
-                            className="rounded-md border border-[#39E6D0]/60 bg-[#39E6D0]/15 px-3 py-1.5 text-sm font-semibold text-[#39E6D0] transition hover:bg-[#39E6D0]/25 disabled:cursor-not-allowed disabled:opacity-40"
+                            className="rounded-md border border-(--personnel-accent)/60 bg-(--personnel-accent)/15 px-3 py-1.5 text-sm font-semibold text-(--personnel-accent) transition hover:bg-(--personnel-accent)/25 disabled:cursor-not-allowed disabled:opacity-40"
                             disabled={isSubmitting}
                             onClick={() => restoreTask(task.id)}
                             type="button"
@@ -720,7 +720,7 @@ export function PersonalTasksPanel() {
                             Restaurer
                           </button>
                           <button
-                            className="rounded-md border border-[#f87171]/50 bg-[#f87171]/10 px-3 py-1.5 text-sm font-semibold text-[#fecaca] transition hover:bg-[#f87171]/20 disabled:cursor-not-allowed disabled:opacity-40"
+                            className="rounded-md border border-(--personnel-error)/50 bg-(--personnel-error)/10 px-3 py-1.5 text-sm font-semibold text-(--personnel-error-text) transition hover:bg-(--personnel-error)/20 disabled:cursor-not-allowed disabled:opacity-40"
                             disabled={isSubmitting}
                             onClick={() => setConfirmingPermanentId(task.id)}
                             type="button"
@@ -738,23 +738,23 @@ export function PersonalTasksPanel() {
                           et aplatit les blancs, comme sur les trois autres
                           modules. */}
                       {confirmingPermanentId === task.id ? (
-                        <div className="mt-3 grid gap-3 rounded-md border border-[#f87171]/40 bg-[#f87171]/10 p-3">
+                        <div className="mt-3 grid gap-3 rounded-md border border-(--personnel-error)/40 bg-(--personnel-error)/10 p-3">
                           <div>
-                            <p className="text-sm font-semibold text-[#fecaca]">
+                            <p className="text-sm font-semibold text-(--personnel-error-text)">
                               Supprimer définitivement cette tâche ?
                             </p>
-                            <p className="mt-1 text-sm italic leading-6 text-[#fecaca]">
+                            <p className="mt-1 text-sm italic leading-6 text-(--personnel-error-text)">
                               « {erasurePreview(task.title)} »
                             </p>
                           </div>
-                          <p className="text-sm leading-6 text-[#fecaca]">
+                          <p className="text-sm leading-6 text-(--personnel-error-text)">
                             Cette tâche sera définitivement supprimée. Il n&apos;y a pas de
                             corbeille et aucune sauvegarde n&apos;existe. Les autres
                             éléments archivés ne sont pas touchés.
                           </p>
                           <div className="flex flex-wrap gap-2">
                             <button
-                              className="rounded-md border border-[#f87171]/50 bg-[#f87171]/15 px-3 py-1.5 text-sm font-semibold text-[#fecaca] transition hover:bg-[#f87171]/25 disabled:cursor-not-allowed disabled:opacity-40"
+                              className="rounded-md border border-(--personnel-error)/50 bg-(--personnel-error)/15 px-3 py-1.5 text-sm font-semibold text-(--personnel-error-text) transition hover:bg-(--personnel-error)/25 disabled:cursor-not-allowed disabled:opacity-40"
                               disabled={isSubmitting}
                               onClick={() => permanentlyDeleteTask(task.id)}
                               type="button"
@@ -762,7 +762,7 @@ export function PersonalTasksPanel() {
                               {isSubmitting ? "Suppression..." : "Confirmer"}
                             </button>
                             <button
-                              className="rounded-md border border-[#1D2A44] bg-[#08111A] px-3 py-1.5 text-sm font-semibold text-[#A7B0C0] transition hover:text-[#F8FAFC]"
+                              className="rounded-md border border-(--personnel-border) bg-(--personnel-card) px-3 py-1.5 text-sm font-semibold text-(--personnel-text-secondary) transition hover:text-(--personnel-text)"
                               disabled={isSubmitting}
                               onClick={() => setConfirmingPermanentId(null)}
                               type="button"

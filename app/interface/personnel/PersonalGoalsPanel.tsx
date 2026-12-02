@@ -137,32 +137,32 @@ function GoalProgressBar({ goal, muted = false }: { goal: PersonalGoal; muted?: 
   return (
     <div className="grid gap-1">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className={`text-sm ${muted ? "text-[#64748b]" : "text-[#F8FAFC]"}`}>
+        <p className={`text-sm ${muted ? "text-(--personnel-text-muted)" : "text-(--personnel-text)"}`}>
           {formatValue(goal.currentValue)} / {formatValue(goal.targetValue, goal.unitLabel)}
           {goal.startValue !== 0 ? (
-            <span className="text-[#64748b]">
+            <span className="text-(--personnel-text-muted)">
               {" "}
               · départ {formatValue(goal.startValue)}
             </span>
           ) : null}
         </p>
-        <p className={`text-sm font-semibold ${muted ? "text-[#64748b]" : "text-[#39E6D0]"}`}>
+        <p className={`text-sm font-semibold ${muted ? "text-(--personnel-text-muted)" : "text-(--personnel-accent)"}`}>
           {progress.percent} %
         </p>
       </div>
       <div
         aria-hidden="true"
-        className="h-2 w-full overflow-hidden rounded-full border border-[#1D2A44] bg-[#03070B]"
+        className="h-2 w-full overflow-hidden rounded-full border border-(--personnel-border) bg-(--personnel-page)"
       >
         <div
-          className={`h-full rounded-full ${muted ? "bg-[#334155]" : "bg-[#39E6D0]/70"}`}
+          className={`h-full rounded-full ${muted ? "bg-(--personnel-progress-muted)" : "bg-(--personnel-accent)/70"}`}
           style={{ width: `${progress.percent}%` }}
         />
       </div>
       {stateLabel ? (
         <p
           className={`text-xs ${
-            progress.state === "behind" ? "text-[#fbbf24]" : "text-[#39E6D0]"
+            progress.state === "behind" ? "text-(--personnel-alert)" : "text-(--personnel-accent)"
           }`}
         >
           {stateLabel}
@@ -650,20 +650,20 @@ export function PersonalGoalsPanel() {
   }
 
   const inputClass =
-    "w-full rounded-md border border-[#1D2A44] bg-[#03070B] px-3 py-2 text-sm text-[#F8FAFC] outline-none transition placeholder:text-[#64748b] focus:border-[#39E6D0]/60";
+    "w-full rounded-md border border-(--personnel-border) bg-(--personnel-page) px-3 py-2 text-sm text-(--personnel-text) outline-none transition placeholder:text-(--personnel-text-muted) focus:border-(--personnel-accent)/60";
   const neutralButtonClass =
-    "rounded-md border border-[#1D2A44] bg-[#08111A] px-3 py-1.5 text-sm font-semibold text-[#A7B0C0] transition hover:border-[#39E6D0]/40 hover:text-[#F8FAFC] disabled:cursor-not-allowed disabled:opacity-40";
+    "rounded-md border border-(--personnel-border) bg-(--personnel-card) px-3 py-1.5 text-sm font-semibold text-(--personnel-text-secondary) transition hover:border-(--personnel-accent)/40 hover:text-(--personnel-text) disabled:cursor-not-allowed disabled:opacity-40";
   const dangerButtonClass =
-    "rounded-md border border-[#f87171]/50 bg-[#f87171]/10 px-3 py-1.5 text-sm font-semibold text-[#fecaca] transition hover:bg-[#f87171]/20 disabled:cursor-not-allowed disabled:opacity-40";
+    "rounded-md border border-(--personnel-error)/50 bg-(--personnel-error)/10 px-3 py-1.5 text-sm font-semibold text-(--personnel-error-text) transition hover:bg-(--personnel-error)/20 disabled:cursor-not-allowed disabled:opacity-40";
   const accentButtonClass =
-    "rounded-md border border-[#39E6D0]/60 bg-[#39E6D0]/15 px-3 py-1.5 text-sm font-semibold text-[#39E6D0] transition hover:bg-[#39E6D0]/25 disabled:cursor-not-allowed disabled:opacity-40";
+    "rounded-md border border-(--personnel-accent)/60 bg-(--personnel-accent)/15 px-3 py-1.5 text-sm font-semibold text-(--personnel-accent) transition hover:bg-(--personnel-accent)/25 disabled:cursor-not-allowed disabled:opacity-40";
 
   return (
     <div className="grid gap-4">
       <PersonalModuleCard title="Nouvel objectif">
         <div className="grid gap-3">
           <label className="grid gap-1">
-            <span className="text-sm text-[#A7B0C0]">Intitulé</span>
+            <span className="text-sm text-(--personnel-text-secondary)">Intitulé</span>
             <input
               className={inputClass}
               maxLength={GOAL_TITLE_MAX_LENGTH}
@@ -678,7 +678,7 @@ export function PersonalGoalsPanel() {
 
           <div className="grid gap-3 sm:grid-cols-3">
             <label className="grid gap-1">
-              <span className="text-sm text-[#A7B0C0]">Valeur de départ</span>
+              <span className="text-sm text-(--personnel-text-secondary)">Valeur de départ</span>
               <input
                 className={inputClass}
                 inputMode="decimal"
@@ -691,7 +691,7 @@ export function PersonalGoalsPanel() {
               />
             </label>
             <label className="grid gap-1">
-              <span className="text-sm text-[#A7B0C0]">Valeur cible</span>
+              <span className="text-sm text-(--personnel-text-secondary)">Valeur cible</span>
               <input
                 className={inputClass}
                 inputMode="decimal"
@@ -704,7 +704,7 @@ export function PersonalGoalsPanel() {
               />
             </label>
             <label className="grid gap-1">
-              <span className="text-sm text-[#A7B0C0]">Valeur actuelle</span>
+              <span className="text-sm text-(--personnel-text-secondary)">Valeur actuelle</span>
               <input
                 className={inputClass}
                 inputMode="decimal"
@@ -720,7 +720,7 @@ export function PersonalGoalsPanel() {
 
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="grid gap-1">
-              <span className="text-sm text-[#A7B0C0]">Unité (facultative)</span>
+              <span className="text-sm text-(--personnel-text-secondary)">Unité (facultative)</span>
               <input
                 className={inputClass}
                 maxLength={GOAL_UNIT_LABEL_MAX_LENGTH}
@@ -733,7 +733,7 @@ export function PersonalGoalsPanel() {
               />
             </label>
             <label className="grid gap-1">
-              <span className="text-sm text-[#A7B0C0]">Échéance (facultative)</span>
+              <span className="text-sm text-(--personnel-text-secondary)">Échéance (facultative)</span>
               <input
                 className={inputClass}
                 onChange={(event) => {
@@ -749,15 +749,15 @@ export function PersonalGoalsPanel() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p aria-live="polite" className="text-sm">
               {createError ? (
-                <span className="text-[#fbbf24]">{createError}</span>
+                <span className="text-(--personnel-alert)">{createError}</span>
               ) : (
-                <span className="text-[#64748b]">
+                <span className="text-(--personnel-text-muted)">
                   La virgule est acceptée, trois décimales au maximum.
                 </span>
               )}
             </p>
             <button
-              className="rounded-md border border-[#39E6D0]/60 bg-[#39E6D0]/15 px-4 py-2 text-sm font-semibold text-[#39E6D0] transition hover:bg-[#39E6D0]/25 disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-md border border-(--personnel-accent)/60 bg-(--personnel-accent)/15 px-4 py-2 text-sm font-semibold text-(--personnel-accent) transition hover:bg-(--personnel-accent)/25 disabled:cursor-not-allowed disabled:opacity-40"
               disabled={isSubmitting || draftTitle.trim().length === 0}
               onClick={submitDraft}
               type="button"
@@ -769,24 +769,24 @@ export function PersonalGoalsPanel() {
       </PersonalModuleCard>
 
       {error ? (
-        <div className="rounded-md border border-[#f87171]/40 bg-[#f87171]/10 p-4" role="alert">
-          <p className="text-sm text-[#fecaca]">{error}</p>
+        <div className="rounded-md border border-(--personnel-error)/40 bg-(--personnel-error)/10 p-4" role="alert">
+          <p className="text-sm text-(--personnel-error-text)">{error}</p>
         </div>
       ) : null}
 
       <PersonalModuleCard title="Objectifs suivis">
         {isLoading ? (
-          <p className="text-sm text-[#A7B0C0]">Chargement...</p>
+          <p className="text-sm text-(--personnel-text-secondary)">Chargement...</p>
         ) : goals.length === 0 ? (
           // Meme cadre que PersonalEmptyState, mais pas son titre : "Aucune
           // donnee connectee" parle d'une source externe a brancher, alors
           // qu'ici il n'y a rien a connecter — seulement un premier objectif a
           // creer. Meme choix que la carte des categories de Journal.
-          <div className="rounded-md border border-dashed border-[#1D2A44] bg-[#03070B] p-4">
-            <p className="text-sm font-semibold text-[#F8FAFC]">
+          <div className="rounded-md border border-dashed border-(--personnel-border) bg-(--personnel-page) p-4">
+            <p className="text-sm font-semibold text-(--personnel-text)">
               Aucun objectif pour l&apos;instant.
             </p>
-            <p className="mt-2 text-sm leading-6 text-[#A7B0C0]">
+            <p className="mt-2 text-sm leading-6 text-(--personnel-text-secondary)">
               Crée le premier avec le formulaire ci-dessus. Une valeur de départ et une cible
               suffisent.
             </p>
@@ -800,13 +800,13 @@ export function PersonalGoalsPanel() {
 
               return (
                 <li
-                  className="rounded-md border border-[#1D2A44] bg-[#03070B] p-4"
+                  className="rounded-md border border-(--personnel-border) bg-(--personnel-page) p-4"
                   key={goal.id}
                 >
                   {editingId === goal.id ? (
                     <div className="grid gap-3">
                       <label className="grid gap-1">
-                        <span className="text-sm text-[#A7B0C0]">Intitulé</span>
+                        <span className="text-sm text-(--personnel-text-secondary)">Intitulé</span>
                         <input
                           className={inputClass}
                           maxLength={GOAL_TITLE_MAX_LENGTH}
@@ -819,7 +819,7 @@ export function PersonalGoalsPanel() {
                       </label>
                       <div className="grid gap-3 sm:grid-cols-3">
                         <label className="grid gap-1">
-                          <span className="text-sm text-[#A7B0C0]">Départ</span>
+                          <span className="text-sm text-(--personnel-text-secondary)">Départ</span>
                           <input
                             className={inputClass}
                             inputMode="decimal"
@@ -831,7 +831,7 @@ export function PersonalGoalsPanel() {
                           />
                         </label>
                         <label className="grid gap-1">
-                          <span className="text-sm text-[#A7B0C0]">Cible</span>
+                          <span className="text-sm text-(--personnel-text-secondary)">Cible</span>
                           <input
                             className={inputClass}
                             inputMode="decimal"
@@ -843,7 +843,7 @@ export function PersonalGoalsPanel() {
                           />
                         </label>
                         <label className="grid gap-1">
-                          <span className="text-sm text-[#A7B0C0]">Actuelle</span>
+                          <span className="text-sm text-(--personnel-text-secondary)">Actuelle</span>
                           <input
                             className={inputClass}
                             inputMode="decimal"
@@ -857,7 +857,7 @@ export function PersonalGoalsPanel() {
                       </div>
                       <div className="grid gap-3 sm:grid-cols-2">
                         <label className="grid gap-1">
-                          <span className="text-sm text-[#A7B0C0]">Unité</span>
+                          <span className="text-sm text-(--personnel-text-secondary)">Unité</span>
                           <input
                             className={inputClass}
                             maxLength={GOAL_UNIT_LABEL_MAX_LENGTH}
@@ -869,7 +869,7 @@ export function PersonalGoalsPanel() {
                           />
                         </label>
                         <label className="grid gap-1">
-                          <span className="text-sm text-[#A7B0C0]">Échéance</span>
+                          <span className="text-sm text-(--personnel-text-secondary)">Échéance</span>
                           <input
                             className={inputClass}
                             onChange={(event) => {
@@ -882,7 +882,7 @@ export function PersonalGoalsPanel() {
                         </label>
                       </div>
                       {editError ? (
-                        <p aria-live="polite" className="text-sm text-[#fbbf24]">
+                        <p aria-live="polite" className="text-sm text-(--personnel-alert)">
                           {editError}
                         </p>
                       ) : null}
@@ -908,9 +908,9 @@ export function PersonalGoalsPanel() {
                   ) : (
                     <div className="grid gap-3">
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <p className="text-sm font-semibold text-[#F8FAFC]">{goal.title}</p>
+                        <p className="text-sm font-semibold text-(--personnel-text)">{goal.title}</p>
                         {goal.status === "achieved" ? (
-                          <span className="rounded border border-[#39E6D0]/40 bg-[#39E6D0]/10 px-2 py-0.5 text-xs font-semibold text-[#39E6D0]">
+                          <span className="rounded border border-(--personnel-accent)/40 bg-(--personnel-accent)/12 px-2 py-0.5 text-xs font-semibold text-(--personnel-accent)">
                             Atteint
                           </span>
                         ) : null}
@@ -919,12 +919,12 @@ export function PersonalGoalsPanel() {
                       <GoalProgressBar goal={goal} />
 
                       {goal.dueOn ? (
-                        <p className="text-xs text-[#64748b]">
+                        <p className="text-xs text-(--personnel-text-muted)">
                           Échéance : {formatDueOn(goal.dueOn)}
                           {due === "overdue" ? (
-                            <span className="text-[#fbbf24]"> · en retard</span>
+                            <span className="text-(--personnel-alert)"> · en retard</span>
                           ) : due === "today" ? (
-                            <span className="text-[#39E6D0]"> · aujourd&apos;hui</span>
+                            <span className="text-(--personnel-accent)"> · aujourd&apos;hui</span>
                           ) : null}
                         </p>
                       ) : null}
@@ -932,7 +932,7 @@ export function PersonalGoalsPanel() {
                       {/* Geste repete : une seule valeur, un seul bouton. */}
                       <div className="flex flex-wrap items-end gap-2">
                         <label className="grid gap-1">
-                          <span className="text-xs text-[#A7B0C0]">Nouvelle valeur</span>
+                          <span className="text-xs text-(--personnel-text-secondary)">Nouvelle valeur</span>
                           <input
                             className={`${inputClass} w-40`}
                             inputMode="decimal"
@@ -956,7 +956,7 @@ export function PersonalGoalsPanel() {
                       </div>
 
                       {valueError?.goalId === goal.id ? (
-                        <p className="text-sm text-[#fbbf24]" role="alert">
+                        <p className="text-sm text-(--personnel-alert)" role="alert">
                           {valueError.message}
                         </p>
                       ) : null}
@@ -966,7 +966,7 @@ export function PersonalGoalsPanel() {
                           place. */}
                       {goal.status === "active" &&
                       (progress.state === "reached" || progress.state === "exceeded") ? (
-                        <p className="text-xs text-[#39E6D0]">
+                        <p className="text-xs text-(--personnel-accent)">
                           La cible est atteinte. Reste à le déclarer, si c&apos;est le cas.
                         </p>
                       ) : null}
@@ -974,11 +974,11 @@ export function PersonalGoalsPanel() {
                       <div className="flex flex-wrap items-center gap-2">
                         {confirmingArchiveId === goal.id ? (
                           <>
-                            <span className="text-sm text-[#fbbf24]">
+                            <span className="text-sm text-(--personnel-alert)">
                               Confirmer l&apos;archivage ?
                             </span>
                             <button
-                              className="rounded-md border border-[#f87171]/50 bg-[#f87171]/15 px-3 py-1.5 text-sm font-semibold text-[#fecaca] transition hover:bg-[#f87171]/25 disabled:cursor-not-allowed disabled:opacity-40"
+                              className="rounded-md border border-(--personnel-error)/50 bg-(--personnel-error)/15 px-3 py-1.5 text-sm font-semibold text-(--personnel-error-text) transition hover:bg-(--personnel-error)/25 disabled:cursor-not-allowed disabled:opacity-40"
                               disabled={isSubmitting}
                               onClick={() => archiveGoal(goal.id)}
                               type="button"
@@ -1015,7 +1015,7 @@ export function PersonalGoalsPanel() {
                                 : "Marquer comme atteint"}
                             </button>
                             <button
-                              className="rounded-md border border-[#1D2A44] bg-[#08111A] px-3 py-1.5 text-sm font-semibold text-[#A7B0C0] transition hover:border-[#f87171]/50 hover:text-[#fecaca] disabled:cursor-not-allowed disabled:opacity-40"
+                              className="rounded-md border border-(--personnel-border) bg-(--personnel-card) px-3 py-1.5 text-sm font-semibold text-(--personnel-text-secondary) transition hover:border-(--personnel-error)/50 hover:text-(--personnel-error-text) disabled:cursor-not-allowed disabled:opacity-40"
                               disabled={isSubmitting}
                               onClick={() => {
                                 setConfirmingArchiveId(goal.id);
@@ -1064,28 +1064,28 @@ export function PersonalGoalsPanel() {
           {showArchived ? (
             <PersonalModuleCard title="Archives">
               {isLoadingArchived ? (
-                <p className="text-sm text-[#A7B0C0]">Chargement...</p>
+                <p className="text-sm text-(--personnel-text-secondary)">Chargement...</p>
               ) : archivedGoals.length === 0 ? (
-                <p className="text-sm text-[#A7B0C0]">Aucun objectif archivé.</p>
+                <p className="text-sm text-(--personnel-text-secondary)">Aucun objectif archivé.</p>
               ) : (
                 <ul className="grid gap-3">
                   {archivedGoals.map((goal) => (
                     <li
-                      className="rounded-md border border-dashed border-[#1D2A44] bg-[#03070B] p-4"
+                      className="rounded-md border border-dashed border-(--personnel-border) bg-(--personnel-page) p-4"
                       key={goal.id}
                     >
                       <div className="grid gap-3">
                         <div className="flex flex-wrap items-baseline justify-between gap-2">
-                          <p className="text-sm font-semibold text-[#A7B0C0]">{goal.title}</p>
+                          <p className="text-sm font-semibold text-(--personnel-text-secondary)">{goal.title}</p>
                           {goal.status === "achieved" ? (
-                            <span className="text-xs text-[#64748b]">Atteint</span>
+                            <span className="text-xs text-(--personnel-text-muted)">Atteint</span>
                           ) : null}
                         </div>
 
                         <GoalProgressBar goal={goal} muted />
 
                         <div className="flex flex-wrap items-center justify-between gap-3">
-                          <p className="text-xs text-[#64748b]">
+                          <p className="text-xs text-(--personnel-text-muted)">
                             Archivé le {formatArchivedAt(goal.archivedAt)}
                             {goal.dueOn ? ` · échéance ${formatDueOn(goal.dueOn)}` : ""}
                           </p>
@@ -1117,27 +1117,27 @@ export function PersonalGoalsPanel() {
                             generique ne protegerait de rien entre deux objectifs
                             archives qui se ressemblent. */}
                         {confirmingPermanentId === goal.id ? (
-                          <div className="grid gap-3 rounded-md border border-[#f87171]/40 bg-[#f87171]/10 p-3">
+                          <div className="grid gap-3 rounded-md border border-(--personnel-error)/40 bg-(--personnel-error)/10 p-3">
                             <div>
-                              <p className="text-sm font-semibold text-[#fecaca]">
+                              <p className="text-sm font-semibold text-(--personnel-error-text)">
                                 Supprimer définitivement cet objectif ?
                               </p>
-                              <p className="mt-1 text-sm italic leading-6 text-[#fecaca]">
+                              <p className="mt-1 text-sm italic leading-6 text-(--personnel-error-text)">
                                 « {erasurePreview(goal.title)} »
                               </p>
-                              <p className="mt-1 text-xs text-[#fecaca]/80">
+                              <p className="mt-1 text-xs text-(--personnel-error-text)/80">
                                 {describeGoalValues(goal)} · archivé le{" "}
                                 {formatArchivedAt(goal.archivedAt)}
                               </p>
                             </div>
-                            <p className="text-sm leading-6 text-[#fecaca]">
+                            <p className="text-sm leading-6 text-(--personnel-error-text)">
                               Cet objectif sera définitivement supprimé. Il n&apos;y a pas de
                               corbeille et aucune sauvegarde n&apos;existe. Les autres
                               éléments archivés ne sont pas touchés.
                             </p>
                             <div className="flex flex-wrap gap-2">
                               <button
-                                className="rounded-md border border-[#f87171]/50 bg-[#f87171]/15 px-3 py-1.5 text-sm font-semibold text-[#fecaca] transition hover:bg-[#f87171]/25 disabled:cursor-not-allowed disabled:opacity-40"
+                                className="rounded-md border border-(--personnel-error)/50 bg-(--personnel-error)/15 px-3 py-1.5 text-sm font-semibold text-(--personnel-error-text) transition hover:bg-(--personnel-error)/25 disabled:cursor-not-allowed disabled:opacity-40"
                                 disabled={isSubmitting}
                                 onClick={() => permanentlyDeleteGoal(goal.id)}
                                 type="button"

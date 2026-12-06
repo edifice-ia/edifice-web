@@ -366,6 +366,8 @@ Fichiers liés :
 Date : 2026-11-22  
 Statut : actif — arbitrage du porteur du projet. **Aucune ligne de code n'en découle encore** : voir « Ce que cette décision ne fait pas ».
 
+Priorités révisées par [DEC-017](#dec-017---reprise-du-pôle-personnel-en-version-mobile--academy-mis-en-pause) : Academy en pause, pôle Personnel repris.
+
 Contexte : la documentation stratégique du 2026-08-01 fixait une règle de séquencement explicite, « finir le pôle Personnel avant tout le reste » ([02-strategie-produit.md](../Documentation-Strategique/Markdown/02-strategie-produit.md)), et ne connaissait que deux espaces, Contenu et Trajectoire ([10-architecture-systeme.md](../Documentation-Strategique/Markdown/10-architecture-systeme.md)). Le 2026-11-22, le porteur du projet arbitre en faveur d'un environnement d'apprentissage, EDIFICE ACADEMY, qui n'existe dans aucun document antérieur ni dans le code. Cette entrée trace l'arbitrage, ses conséquences sur les décisions existantes, et ce qui reste à trancher.
 
 Décision, en cinq points :
@@ -509,6 +511,51 @@ Fichiers liés :
 - `knowledge/Documentation-Strategique/Markdown/20-catalogue-services.md` (section IA)
 - `lib/server/cost-tracking.ts` (existant, à réutiliser)
 - `lib/personal/connectors/registry.ts` (patron de registre statique)
+
+### DEC-017 - Reprise du pôle Personnel en version mobile ; Academy mis en pause
+
+Date : 2026-11-30  
+Statut : actif — validé par Vincent, porteur du projet, le 2026-11-30.
+
+Contexte : le 2026-11-30, Academy est mis en pause, et le pôle Personnel devient la priorité de développement. L'objectif est un usage quotidien sur iPhone, à travers une PWA. L'état des lieux du pôle, fait en lecture seule le 2026-11-30, a relevé :
+
+- une coque non adaptée au téléphone : sous `lg`, l'en-tête public reste fixe et la barre latérale complète s'empile au-dessus du contenu ;
+- aucune PWA : ni manifest, ni service worker, ni métadonnées `viewport` ou `appleWebApp` ;
+- une seule URL, `/interface/personnel`, pour onze onglets, l'onglet actif étant gardé dans `sessionStorage` ;
+- deux tables absentes de la base réelle, `personal_garmin_daily_stats` et `personal_daily_briefs` (constat du 2026-09-29, chantier 7 de `suivi-chantiers-edifice.md`) ;
+- aucune couche IA dans le pôle Personnel : le brief quotidien est un moteur déterministe, et le service commun de [DEC-015](#dec-015---le-service-commun-ia-est-multi-fournisseurs-et-multi-modèles--révise-dec-011) n'est pas construit ;
+- un écart de sincérité dans l'onglet Sources : Google Calendar y est présenté comme un futur connecteur (`Préparé`, `isEnabled: false`, `lib/personal/connectors/calendar.ts`), alors que la synchronisation Google fonctionne et que l'onglet Calendrier affiche des événements réels.
+
+Décision :
+
+1. **(a) La pause de [DEC-014](#dec-014---edifice-academy-devient-le-troisième-espace-et-la-priorité-de-développement--personnel-est-mis-en-pause) sur le pôle Personnel est levée ; Academy est mis en pause à la place.** DEC-014 reste en vigueur pour tout le reste.
+2. **(b) Ordre de la première tranche** :
+   1. coque mobile ;
+   2. habitudes et tâches confortables au doigt ;
+   3. PWA minimale ;
+   4. correction de l'onglet Sources ;
+   5. interrupteurs par catégorie ;
+   6. première fonction IA : le brief du jour.
+3. **(c) Interrupteurs par catégorie de données** : habitudes, tâches, notes, calendrier, sport, santé. Ils sont construits **avant la première fonction IA**, et non avant la coque mobile. La santé est **désactivée par défaut, côté serveur**. **Aucune donnée ne part vers un modèle sans que l'interrupteur de sa catégorie soit activé.**
+4. **(d) [DEC-009](#dec-009---trois-absences-structurelles-assumées-jusquà-lachèvement-du-pôle-personnel) reste reportée telle quelle.** Cette décision ne construit pas la couche de configuration complète (modules, pôles, espaces, instances). Celle-ci sera tranchée séparément, après l'interrupteur minimal. L'interrupteur par catégorie de cette décision n'est donc pas la couche de DEC-009, et l'écart avec la mise en garde de DEC-009 contre une implémentation partielle est connu et assumé.
+5. **(e) Toute IA du pôle passe par le service commun de [DEC-015](#dec-015---le-service-commun-ia-est-multi-fournisseurs-et-multi-modèles--révise-dec-011)**, dont le registre refuse d'envoyer une catégorie désactivée.
+6. **(f) Le travail daily-brief non commité est mis de côté** (`lib/server/personal/daily-briefs-store.ts`, modifié, et `app/api/personal/daily-brief/`, non suivi). Il ne sera repris qu'après vérification des journaux du cron `personal-daily-brief` en production.
+
+Conséquences :
+
+- aucune tranche n'est déployée sans validation de Vincent sur iPhone ;
+- le module brief reste hors production ;
+- la mention du Professeur IA comme premier consommateur du service commun de DEC-015 est suspendue tant qu'Academy est en pause. Le texte de DEC-015 n'est pas modifié ;
+- la correction de l'onglet Sources est un changement séparé.
+
+Suite : étape 2 du plan validée ; étape 3, coque mobile.
+
+Fichiers liés :
+
+- `app/interface/personnel` — onglet Sources, `PersonalDashboardClient.tsx`
+- `app/api/personal/daily-brief` (non commité)
+- `lib/server/personal`
+- `knowledge/Documentation-Technique-Code/03_Decisions.md`
 
 ## Décisions à confirmer
 

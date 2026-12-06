@@ -407,13 +407,13 @@ export function PersonalJournalCategoriesPanel({
   }
 
   const inputClass =
-    "w-full rounded-md border border-[#1D2A44] bg-[#03070B] px-3 py-2 text-sm text-[#F8FAFC] outline-none transition placeholder:text-[#64748b] focus:border-[#39E6D0]/60";
+    "w-full rounded-md border border-(--personnel-border) bg-(--personnel-page) px-3 py-2 text-sm text-(--personnel-text) outline-none transition placeholder:text-(--personnel-text-muted) focus:border-(--personnel-accent)/60";
   const neutralButtonClass =
-    "rounded-md border border-[#1D2A44] bg-[#08111A] px-3 py-1.5 text-sm font-semibold text-[#A7B0C0] transition hover:text-[#F8FAFC] disabled:cursor-not-allowed disabled:opacity-40";
+    "rounded-md border border-(--personnel-border) bg-(--personnel-card) px-3 py-1.5 text-sm font-semibold text-(--personnel-text-secondary) transition hover:text-(--personnel-text) disabled:cursor-not-allowed disabled:opacity-40";
   const accentButtonClass =
-    "rounded-md border border-[#39E6D0]/60 bg-[#39E6D0]/15 px-3 py-1.5 text-sm font-semibold text-[#39E6D0] transition hover:bg-[#39E6D0]/25 disabled:cursor-not-allowed disabled:opacity-40";
+    "rounded-md border border-(--personnel-accent)/60 bg-(--personnel-accent)/15 px-3 py-1.5 text-sm font-semibold text-(--personnel-accent) transition hover:bg-(--personnel-accent)/25 disabled:cursor-not-allowed disabled:opacity-40";
   const dangerButtonClass =
-    "rounded-md border border-[#f87171]/50 bg-[#f87171]/10 px-3 py-1.5 text-sm font-semibold text-[#fecaca] transition hover:bg-[#f87171]/20 disabled:cursor-not-allowed disabled:opacity-40";
+    "rounded-md border border-(--personnel-error)/50 bg-(--personnel-error)/10 px-3 py-1.5 text-sm font-semibold text-(--personnel-error-text) transition hover:bg-(--personnel-error)/20 disabled:cursor-not-allowed disabled:opacity-40";
 
   return (
     <PersonalModuleCard title="Catégories">
@@ -422,7 +422,7 @@ export function PersonalJournalCategoriesPanel({
             formulaire de nouvelle entree. */}
         <div className="grid gap-3">
           <label className="grid gap-1">
-            <span className="text-sm text-[#A7B0C0]">Nom</span>
+            <span className="text-sm text-(--personnel-text-secondary)">Nom</span>
             <input
               className={inputClass}
               maxLength={JOURNAL_CATEGORY_NAME_MAX_LENGTH}
@@ -435,7 +435,7 @@ export function PersonalJournalCategoriesPanel({
             />
           </label>
           <label className="grid gap-1">
-            <span className="text-sm text-[#A7B0C0]">Description (facultative)</span>
+            <span className="text-sm text-(--personnel-text-secondary)">Description (facultative)</span>
             <input
               className={inputClass}
               maxLength={JOURNAL_CATEGORY_DESCRIPTION_MAX_LENGTH}
@@ -448,15 +448,15 @@ export function PersonalJournalCategoriesPanel({
             />
           </label>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p aria-live="polite" className="text-sm text-[#A7B0C0]">
+            <p aria-live="polite" className="text-sm text-(--personnel-text-secondary)">
               {createError ? (
-                <span className="text-[#fbbf24]">{createError}</span>
+                <span className="text-(--personnel-alert)">{createError}</span>
               ) : (
                 `${draftName.trim().length} / ${JOURNAL_CATEGORY_NAME_MAX_LENGTH} caracteres`
               )}
             </p>
             <button
-              className="rounded-md border border-[#39E6D0]/60 bg-[#39E6D0]/15 px-4 py-2 text-sm font-semibold text-[#39E6D0] transition hover:bg-[#39E6D0]/25 disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-md border border-(--personnel-accent)/60 bg-(--personnel-accent)/15 px-4 py-2 text-sm font-semibold text-(--personnel-accent) transition hover:bg-(--personnel-accent)/25 disabled:cursor-not-allowed disabled:opacity-40"
               disabled={!canSubmitDraft}
               onClick={submitDraft}
               type="button"
@@ -469,28 +469,28 @@ export function PersonalJournalCategoriesPanel({
         {notice ? (
           <p
             aria-live="polite"
-            className="rounded-md border border-[#1D2A44] bg-[#03070B] p-3 text-sm text-[#A7B0C0]"
+            className="rounded-md border border-(--personnel-border) bg-(--personnel-page) p-3 text-sm text-(--personnel-text-secondary)"
           >
             {notice}
           </p>
         ) : null}
 
         {loadError ? (
-          <div className="rounded-md border border-[#f87171]/40 bg-[#f87171]/10 p-4" role="alert">
-            <p className="text-sm text-[#fecaca]">{loadError}</p>
+          <div className="rounded-md border border-(--personnel-error)/40 bg-(--personnel-error)/10 p-4" role="alert">
+            <p className="text-sm text-(--personnel-error-text)">{loadError}</p>
           </div>
         ) : null}
 
         {isLoading ? (
-          <p className="text-sm text-[#A7B0C0]">Chargement...</p>
+          <p className="text-sm text-(--personnel-text-secondary)">Chargement...</p>
         ) : categories.length === 0 ? (
           // Meme cadre que PersonalEmptyState, mais pas son titre : "Aucune donnee
           // connectee pour le moment" parle d'une source externe a brancher, alors
           // qu'ici il n'y a rien a connecter — seulement une premiere categorie a
           // creer. La primitive partagee n'est pas modifiee.
-          <div className="rounded-md border border-dashed border-[#1D2A44] bg-[#03070B] p-4">
-            <p className="text-sm font-semibold text-[#F8FAFC]">Aucune catégorie pour l&apos;instant.</p>
-            <p className="mt-2 text-sm leading-6 text-[#A7B0C0]">
+          <div className="rounded-md border border-dashed border-(--personnel-border) bg-(--personnel-page) p-4">
+            <p className="text-sm font-semibold text-(--personnel-text)">Aucune catégorie pour l&apos;instant.</p>
+            <p className="mt-2 text-sm leading-6 text-(--personnel-text-secondary)">
               Crée la première avec le formulaire ci-dessus. Une entrée de journal peut
               aussi rester sans catégorie.
             </p>
@@ -499,13 +499,13 @@ export function PersonalJournalCategoriesPanel({
           <ul className="grid gap-3">
             {categories.map((category) => (
               <li
-                className="rounded-md border border-[#1D2A44] bg-[#03070B] p-4"
+                className="rounded-md border border-(--personnel-border) bg-(--personnel-page) p-4"
                 key={category.id}
               >
                 {editingId === category.id ? (
                   <div className="grid gap-3">
                     <label className="grid gap-1">
-                      <span className="text-sm text-[#A7B0C0]">Nom</span>
+                      <span className="text-sm text-(--personnel-text-secondary)">Nom</span>
                       <input
                         className={inputClass}
                         maxLength={JOURNAL_CATEGORY_NAME_MAX_LENGTH}
@@ -517,7 +517,7 @@ export function PersonalJournalCategoriesPanel({
                       />
                     </label>
                     <label className="grid gap-1">
-                      <span className="text-sm text-[#A7B0C0]">Description (facultative)</span>
+                      <span className="text-sm text-(--personnel-text-secondary)">Description (facultative)</span>
                       <input
                         className={inputClass}
                         maxLength={JOURNAL_CATEGORY_DESCRIPTION_MAX_LENGTH}
@@ -529,7 +529,7 @@ export function PersonalJournalCategoriesPanel({
                       />
                     </label>
                     {editError ? (
-                      <p aria-live="polite" className="text-sm text-[#fbbf24]">
+                      <p aria-live="polite" className="text-sm text-(--personnel-alert)">
                         {editError}
                       </p>
                     ) : null}
@@ -556,15 +556,15 @@ export function PersonalJournalCategoriesPanel({
                   <div className="grid gap-3">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-[#F8FAFC]">{category.name}</p>
+                        <p className="text-sm font-semibold text-(--personnel-text)">{category.name}</p>
                         <p
                           className={`mt-1 text-sm leading-6 ${
-                            category.description ? "text-[#A7B0C0]" : "text-[#64748b]"
+                            category.description ? "text-(--personnel-text-secondary)" : "text-(--personnel-text-muted)"
                           }`}
                         >
                           {category.description ?? "Sans description"}
                         </p>
-                        <p className="mt-1 text-xs text-[#64748b]">{formatEntryCount(category)}</p>
+                        <p className="mt-1 text-xs text-(--personnel-text-muted)">{formatEntryCount(category)}</p>
                       </div>
                       <div className="flex flex-wrap gap-2">
                         <button
@@ -591,15 +591,15 @@ export function PersonalJournalCategoriesPanel({
                         refusera — sans pretendre savoir d'avance quelles
                         entrees n'ont que cette categorie. */}
                     {confirmingDeleteId === category.id ? (
-                      <div className="grid gap-3 rounded-md border border-[#f87171]/40 bg-[#f87171]/10 p-3">
-                        <p className="text-sm font-semibold text-[#fecaca]">
+                      <div className="grid gap-3 rounded-md border border-(--personnel-error)/40 bg-(--personnel-error)/10 p-3">
+                        <p className="text-sm font-semibold text-(--personnel-error-text)">
                           Supprimer définitivement « {category.name} » ?
                         </p>
-                        <p className="text-sm leading-6 text-[#fecaca]">
+                        <p className="text-sm leading-6 text-(--personnel-error-text)">
                           <strong>Irréversible</strong> : il n&apos;y a pas de corbeille, la
                           catégorie devra être recréée à la main.
                         </p>
-                        <p className="text-sm leading-6 text-[#fecaca]">
+                        <p className="text-sm leading-6 text-(--personnel-error-text)">
                           {describeDeletionScope(category)}
                           {category.entryCount > 0
                             ? " Celles qui ont d'autres catégories la perdent et gardent les autres. Si une entrée n'a que celle-ci, la suppression sera refusée."
@@ -607,7 +607,7 @@ export function PersonalJournalCategoriesPanel({
                         </p>
                         <div className="flex flex-wrap gap-2">
                           <button
-                            className="rounded-md border border-[#f87171]/50 bg-[#f87171]/15 px-3 py-1.5 text-sm font-semibold text-[#fecaca] transition hover:bg-[#f87171]/25 disabled:cursor-not-allowed disabled:opacity-40"
+                            className="rounded-md border border-(--personnel-error)/50 bg-(--personnel-error)/15 px-3 py-1.5 text-sm font-semibold text-(--personnel-error-text) transition hover:bg-(--personnel-error)/25 disabled:cursor-not-allowed disabled:opacity-40"
                             disabled={isSubmitting}
                             onClick={() => confirmDelete(category)}
                             type="button"
@@ -635,14 +635,14 @@ export function PersonalJournalCategoriesPanel({
                         garde les attributions deja faites, ecrites en base. */}
                     {blocked?.categoryId === category.id ? (
                       <div
-                        className="grid gap-3 rounded-md border border-[#fbbf24]/40 bg-[#fbbf24]/10 p-3"
+                        className="grid gap-3 rounded-md border border-(--personnel-alert)/40 bg-(--personnel-alert)/12 p-3"
                         role="alert"
                       >
-                        <p className="text-sm font-semibold text-[#fde68a]">
+                        <p className="text-sm font-semibold text-(--personnel-alert-text)">
                           Suppression refusée : {blocked.entries.length} entrée
                           {blocked.entries.length > 1 ? "s n'ont" : " n'a"} que cette catégorie.
                         </p>
-                        <p className="text-sm leading-6 text-[#fde68a]">
+                        <p className="text-sm leading-6 text-(--personnel-alert-text)">
                           Rien n&apos;a été supprimé. Donne une autre catégorie à chaque entrée,
                           puis réessaie.
                         </p>
@@ -661,14 +661,14 @@ export function PersonalJournalCategoriesPanel({
 
                             return (
                               <li
-                                className="grid gap-3 rounded-md border border-[#1D2A44] bg-[#03070B] p-3"
+                                className="grid gap-3 rounded-md border border-(--personnel-border) bg-(--personnel-page) p-3"
                                 key={entry.id}
                               >
                                 <div>
-                                  <p className="text-sm italic leading-6 text-[#A7B0C0]">
+                                  <p className="text-sm italic leading-6 text-(--personnel-text-secondary)">
                                     « {entry.preview} »
                                   </p>
-                                  <p className="mt-1 text-xs text-[#64748b]">
+                                  <p className="mt-1 text-xs text-(--personnel-text-muted)">
                                     Écrite le {formatJournalTimestamp(entry.createdAt)}
                                     {entry.mood !== null ? ` · humeur ${entry.mood}/5` : ""}
                                     {entry.archived ? " · archivée" : ""}
@@ -676,7 +676,7 @@ export function PersonalJournalCategoriesPanel({
                                 </div>
 
                                 {reassignedIds ? (
-                                  <p className="text-sm text-[#39E6D0]">
+                                  <p className="text-sm text-(--personnel-accent)">
                                     Réassignée :{" "}
                                     {categories
                                       .filter((candidate) => reassignedIds.includes(candidate.id))
@@ -684,12 +684,12 @@ export function PersonalJournalCategoriesPanel({
                                       .join(", ")}
                                   </p>
                                 ) : loadError ? (
-                                  <p className="text-sm text-[#fbbf24]">
+                                  <p className="text-sm text-(--personnel-alert)">
                                     Catégories indisponibles : l&apos;attribution est impossible
                                     pour l&apos;instant.
                                   </p>
                                 ) : otherCategories.length === 0 && !isLoading ? (
-                                  <p className="text-sm text-[#A7B0C0]">
+                                  <p className="text-sm text-(--personnel-text-secondary)">
                                     Aucune autre catégorie : crée-en une avec le formulaire
                                     ci-dessus.
                                   </p>
@@ -725,7 +725,7 @@ export function PersonalJournalCategoriesPanel({
                                 )}
 
                                 {entryError ? (
-                                  <p className="text-sm text-[#fecaca]" role="alert">
+                                  <p className="text-sm text-(--personnel-error-text)" role="alert">
                                     {entryError}
                                   </p>
                                 ) : null}
@@ -739,7 +739,7 @@ export function PersonalJournalCategoriesPanel({
                             {/* Pas de seconde confirmation : la suppression a
                                 deja ete confirmee, et la phrase dit ce qui
                                 change. Un nouveau 409 remplace la liste. */}
-                            <p className="text-sm leading-6 text-[#fde68a]">
+                            <p className="text-sm leading-6 text-(--personnel-alert-text)">
                               {blocked.entries.length > 1
                                 ? `Ces ${blocked.entries.length} entrées perdront « ${category.name} » et garderont leurs nouvelles catégories.`
                                 : `Cette entrée perdra « ${category.name} » et gardera ses nouvelles catégories.`}
@@ -769,7 +769,7 @@ export function PersonalJournalCategoriesPanel({
                     ) : null}
 
                     {deleteError?.categoryId === category.id ? (
-                      <p className="text-sm text-[#fecaca]" role="alert">
+                      <p className="text-sm text-(--personnel-error-text)" role="alert">
                         {deleteError.message}
                       </p>
                     ) : null}

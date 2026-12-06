@@ -3,7 +3,6 @@
 import type { ReactNode } from "react";
 import { useSyncExternalStore } from "react";
 import Link from "next/link";
-import { SectionContainer } from "@/components/cockpit/SectionContainer";
 import {
   getPersonalConnectors,
   type PersonalConnector,
@@ -13,6 +12,7 @@ import type { CockpitCalendarTodayState } from "@/types/cockpit";
 import { PersonalGoalsPanel } from "./PersonalGoalsPanel";
 import { PersonalHabitsPanel } from "./PersonalHabitsPanel";
 import { PersonalJournalPanel } from "./PersonalJournalPanel";
+import { PersonalMobileNav } from "./PersonalMobileNav";
 import { PersonalNotesPanel } from "./PersonalNotesPanel";
 import { PersonalTasksPanel } from "./PersonalTasksPanel";
 import { PersonalEmptyState, PersonalModuleCard } from "./PersonalPrimitives";
@@ -208,14 +208,14 @@ function sourceForActiveTab(tab: PersonalTab) {
 
 function connectorStatusClass(connector: PersonalConnector) {
   if (connector.status === "Préparé") {
-    return "border-[#39E6D0]/40 bg-[#39E6D0]/10 text-[#39E6D0]";
+    return "border-(--personnel-accent)/40 bg-(--personnel-accent)/10 text-(--personnel-accent)";
   }
 
   if (connector.status === "À connecter") {
-    return "border-[#f59e0b]/40 bg-[#f59e0b]/10 text-[#fbbf24]";
+    return "border-(--personnel-alert)/40 bg-(--personnel-alert)/12 text-(--personnel-alert)";
   }
 
-  return "border-[#64748b]/40 bg-[#64748b]/10 text-[#cbd5e1]";
+  return "border-(--personnel-text-muted)/40 bg-(--personnel-text-muted)/10 text-(--personnel-neutral-text)";
 }
 
 export function PersonalSection({
@@ -227,19 +227,22 @@ export function PersonalSection({
   description: string;
   title: string;
 }) {
+  // Meme forme que SectionContainer (components/cockpit), partage avec le
+  // cockpit et laisse intact : seules les couleurs passent par les tokens de
+  // personnel-theme.module.css.
   return (
-    <SectionContainer>
+    <section className="rounded-lg border border-(--personnel-border) bg-(--personnel-section) p-5 shadow-[0_18px_60px_rgba(0,0,0,0.22)]">
       <div className="mb-5 min-w-0">
-        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#39E6D0]">
+        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-(--personnel-accent)">
           Personnel
         </p>
-        <h2 className="mt-2 text-2xl font-semibold text-[#F8FAFC]">{title}</h2>
-        <p className="mt-2 max-w-3xl text-sm leading-6 text-[#A7B0C0]">
+        <h2 className="mt-2 text-2xl font-semibold text-(--personnel-text)">{title}</h2>
+        <p className="mt-2 max-w-3xl text-sm leading-6 text-(--personnel-text-secondary)">
           {description}
         </p>
       </div>
       {children}
-    </SectionContainer>
+    </section>
   );
 }
 
@@ -298,15 +301,15 @@ export function PersonalCalendarCard({
   if (!calendar.connected) {
     return (
       <PersonalModuleCard title={title}>
-        <div className="rounded-md border border-dashed border-[#1D2A44] bg-[#03070B] p-4">
-          <p className="text-sm font-semibold text-[#F8FAFC]">
+        <div className="rounded-md border border-dashed border-(--personnel-border) bg-(--personnel-page) p-4">
+          <p className="text-sm font-semibold text-(--personnel-text)">
             Aucune donnée connectée pour le moment.
           </p>
-          <p className="mt-2 text-sm leading-6 text-[#A7B0C0]">
+          <p className="mt-2 text-sm leading-6 text-(--personnel-text-secondary)">
             Connecte Google Calendar pour voir tes événements ici.
           </p>
           <Link
-            className="mt-3 inline-flex text-sm font-semibold text-[#39E6D0] hover:underline"
+            className="mt-3 inline-flex text-sm font-semibold text-(--personnel-accent) hover:underline"
             href="/interface/settings/connections"
           >
             Connecter Google Calendar
@@ -319,8 +322,8 @@ export function PersonalCalendarCard({
   if (calendar.readError) {
     return (
       <PersonalModuleCard title={title}>
-        <div className="rounded-md border border-[#f87171]/40 bg-[#f87171]/10 p-4">
-          <p className="text-sm text-[#fecaca]">{calendar.readError}</p>
+        <div className="rounded-md border border-(--personnel-error)/40 bg-(--personnel-error)/10 p-4">
+          <p className="text-sm text-(--personnel-error-text)">{calendar.readError}</p>
         </div>
       </PersonalModuleCard>
     );
@@ -339,12 +342,12 @@ export function PersonalCalendarCard({
       <div className="grid gap-2">
         {calendar.events.map((event) => (
           <div
-            className="rounded-md border border-[#1D2A44] bg-[#03070B] px-3 py-2"
+            className="rounded-md border border-(--personnel-border) bg-(--personnel-page) px-3 py-2"
             key={event.id}
           >
             <div className="flex items-start justify-between gap-3">
-              <p className="text-sm font-semibold text-[#F8FAFC]">{event.title}</p>
-              <span className="shrink-0 text-xs font-semibold text-[#39E6D0]">
+              <p className="text-sm font-semibold text-(--personnel-text)">{event.title}</p>
+              <span className="shrink-0 text-xs font-semibold text-(--personnel-accent)">
                 {event.isAllDay
                   ? showDay
                     ? `${formatEventDay(event.startsAt)} · Journée entière`
@@ -355,7 +358,7 @@ export function PersonalCalendarCard({
               </span>
             </div>
             {event.location ? (
-              <p className="mt-1 text-xs text-[#A7B0C0]">{event.location}</p>
+              <p className="mt-1 text-xs text-(--personnel-text-secondary)">{event.location}</p>
             ) : null}
           </div>
         ))}
@@ -373,7 +376,7 @@ export function PersonalSourcesGrid() {
         <PersonalModuleCard key={connector.id} title={connector.label}>
           <div className="grid gap-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-              <p className="text-sm leading-6 text-[#A7B0C0]">
+              <p className="text-sm leading-6 text-(--personnel-text-secondary)">
                 {connector.description}
               </p>
               <span
@@ -385,14 +388,14 @@ export function PersonalSourcesGrid() {
               </span>
             </div>
 
-            <div className="rounded-md border border-[#1D2A44] bg-[#03070B] p-3">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#A7B0C0]">
+            <div className="rounded-md border border-(--personnel-border) bg-(--personnel-page) p-3">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-(--personnel-text-secondary)">
                 Données prévues
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {connector.capabilities.map((capability) => (
                   <span
-                    className="rounded-md border border-[#1D2A44] bg-[#08111A] px-2 py-1 text-xs font-semibold text-[#F8FAFC]"
+                    className="rounded-md border border-(--personnel-border) bg-(--personnel-card) px-2 py-1 text-xs font-semibold text-(--personnel-text)"
                     key={capability}
                   >
                     {capabilityLabels[capability]}
@@ -401,15 +404,15 @@ export function PersonalSourcesGrid() {
               </div>
             </div>
 
-            <div className="rounded-md border border-[#1D2A44] bg-[#03070B] p-3">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#A7B0C0]">
+            <div className="rounded-md border border-(--personnel-border) bg-(--personnel-page) p-3">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-(--personnel-text-secondary)">
                 {"Variables d'environnement requises"}
               </p>
               {connector.requiredEnvVars.length ? (
                 <div className="mt-3 flex flex-wrap gap-2">
                   {connector.requiredEnvVars.map((envVar) => (
                     <code
-                      className="rounded-md border border-[#1D2A44] bg-[#08111A] px-2 py-1 text-xs text-[#F8FAFC]"
+                      className="rounded-md border border-(--personnel-border) bg-(--personnel-card) px-2 py-1 text-xs text-(--personnel-text)"
                       key={envVar}
                     >
                       {envVar}
@@ -417,14 +420,14 @@ export function PersonalSourcesGrid() {
                   ))}
                 </div>
               ) : (
-                <p className="mt-2 text-sm text-[#A7B0C0]">
+                <p className="mt-2 text-sm text-(--personnel-text-secondary)">
                   Aucune variable requise pour le moment.
                 </p>
               )}
             </div>
 
             <button
-              className="w-fit rounded-md border border-[#1D2A44] bg-[#03070B] px-3 py-2 text-sm font-semibold text-[#64748b]"
+              className="w-fit rounded-md border border-(--personnel-border) bg-(--personnel-page) px-3 py-2 text-sm font-semibold text-(--personnel-text-muted)"
               disabled
               type="button"
             >
@@ -473,6 +476,65 @@ function writeStoredActiveTab(tab: PersonalTab) {
   activeTabListeners.forEach((listener) => listener());
 }
 
+// Navigation sous lg (DEC-017, etape 3). Chaque onglet recoit exactement une
+// place : le Record l'impose au compilateur, si bien qu'un onglet ajoute a
+// PersonalTab sans place ici ne compile pas, et ne peut donc pas devenir
+// inaccessible sur telephone. `label` remplace le libelle desktop quand il est
+// donne. Aucun onglet « Brief » : le brief quotidien n'a pas d'interface, et
+// DEC-017 le garde hors production.
+const mobileNavPlacement: Record<
+  PersonalTab,
+  { group: "primary" | "more"; label?: string }
+> = {
+  summary: { group: "primary", label: "Aujourd'hui" },
+  routines: { group: "primary" },
+  tasks: { group: "primary" },
+  calendar: { group: "primary" },
+  notes: { group: "more" },
+  journal: { group: "more" },
+  goals: { group: "more" },
+  sport: { group: "more" },
+  energy: { group: "more" },
+  sleep: { group: "more" },
+  sources: { group: "more" },
+};
+
+function mobileTabsFor(group: "primary" | "more") {
+  // Ordre de mobileNavPlacement, et non de personalTabs : la barre basse suit
+  // l'usage quotidien, pas l'ordre des onglets desktop.
+  return (Object.keys(mobileNavPlacement) as PersonalTab[])
+    .filter((id) => mobileNavPlacement[id].group === group)
+    .map((id) => ({
+      id,
+      label:
+        mobileNavPlacement[id].label ??
+        personalTabs.find((tab) => tab.id === id)?.label ??
+        id,
+    }));
+}
+
+const mobilePrimaryTabs = mobileTabsFor("primary");
+const mobileMoreTabs = mobileTabsFor("more");
+
+// En-tete compact sous lg : remplace l'en-tete public, le bandeau de session et
+// le CockpitHeader, masques sur cette page par HideBelowLgOnPersonnel et par
+// page.tsx.
+function PersonalMobileHeader() {
+  return (
+    <div className="sticky top-0 z-20 -mx-4 mb-4 flex items-center justify-between gap-3 border-b border-(--personnel-border) bg-(--personnel-bar)/95 px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur sm:-mx-6 sm:px-6 lg:hidden">
+      <p className="text-lg font-semibold text-(--personnel-text)">
+        <span className="text-(--personnel-accent)">L’Édifice</span> · Personnel
+      </p>
+      <Link
+        className="flex min-h-11 items-center rounded-md border border-(--personnel-border) px-3 text-sm font-semibold text-(--personnel-text-secondary)"
+        href="/interface"
+      >
+        Cockpit
+      </Link>
+    </div>
+  );
+}
+
 export function PersonalTabs({
   activeTab,
   onSelect,
@@ -481,14 +543,14 @@ export function PersonalTabs({
   onSelect: (tab: PersonalTab) => void;
 }) {
   return (
-    <div className="sticky top-0 z-20 mb-6 -mx-2 overflow-x-auto border-b border-[#1D2A44] bg-[#02060A]/95 px-2 py-3 backdrop-blur">
+    <div className="sticky top-0 z-20 mb-6 -mx-2 hidden overflow-x-auto border-b border-(--personnel-border) bg-(--personnel-bar)/95 px-2 py-3 backdrop-blur lg:block">
       <div className="flex min-w-max gap-2">
         {personalTabs.map((tab) => (
           <button
             className={`shrink-0 rounded-md border px-4 py-2 text-sm font-semibold transition ${
               activeTab === tab.id
-                ? "border-[#39E6D0]/60 bg-[#39E6D0]/15 text-[#39E6D0]"
-                : "border-[#1D2A44] bg-[#08111A] text-[#A7B0C0] hover:border-[#39E6D0]/40 hover:text-[#F8FAFC]"
+                ? "border-(--personnel-accent)/60 bg-(--personnel-accent)/15 text-(--personnel-accent)"
+                : "border-(--personnel-border) bg-(--personnel-card) text-(--personnel-text-secondary) hover:border-(--personnel-accent)/40 hover:text-(--personnel-text)"
             }`}
             key={tab.id}
             onClick={() => onSelect(tab.id)}
@@ -533,8 +595,15 @@ export function PersonalDashboardClient({
   const activeCopy = tabCopy[activeTab];
 
   return (
-    <div>
+    <div className="pb-[calc(5rem+env(safe-area-inset-bottom))] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] lg:p-0">
+      <PersonalMobileHeader />
       <PersonalTabs activeTab={activeTab} onSelect={selectTab} />
+      <PersonalMobileNav
+        activeTab={activeTab}
+        moreItems={mobileMoreTabs}
+        onSelect={selectTab}
+        primaryItems={mobilePrimaryTabs}
+      />
 
       {activeTab === "summary" ? (
         <PersonalSection description={activeCopy.description} title={activeCopy.title}>

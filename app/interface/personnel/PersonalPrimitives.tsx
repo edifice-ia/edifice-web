@@ -18,11 +18,11 @@ import type { ReactNode } from "react";
 
 export function PersonalEmptyState({ source }: { source: string }) {
   return (
-    <div className="rounded-md border border-dashed border-[#1D2A44] bg-[#03070B] p-4">
-      <p className="text-sm font-semibold text-[#F8FAFC]">
+    <div className="rounded-md border border-dashed border-(--personnel-border) bg-(--personnel-page) p-4">
+      <p className="text-sm font-semibold text-(--personnel-text)">
         Aucune donnée connectée pour le moment.
       </p>
-      <p className="mt-2 text-sm leading-6 text-[#A7B0C0]">{source}</p>
+      <p className="mt-2 text-sm leading-6 text-(--personnel-text-secondary)">{source}</p>
     </div>
   );
 }
@@ -35,8 +35,8 @@ export function PersonalModuleCard({
   title: string;
 }) {
   return (
-    <article className="min-w-0 rounded-md border border-[#1D2A44] bg-[#08111A] p-4">
-      <h3 className="text-base font-semibold text-[#F8FAFC]">{title}</h3>
+    <article className="min-w-0 rounded-md border border-(--personnel-border) bg-(--personnel-card) p-4">
+      <h3 className="text-base font-semibold text-(--personnel-text)">{title}</h3>
       <div className="mt-4">{children}</div>
     </article>
   );

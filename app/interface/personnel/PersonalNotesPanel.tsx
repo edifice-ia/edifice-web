@@ -322,21 +322,21 @@ export function PersonalNotesPanel() {
       <PersonalModuleCard title="Nouvelle note">
         <div className="grid gap-3">
           <textarea
-            className="min-h-24 w-full rounded-md border border-[#1D2A44] bg-[#03070B] p-3 text-sm leading-6 text-[#F8FAFC] outline-none transition placeholder:text-[#64748b] focus:border-[#39E6D0]/60"
+            className="min-h-24 w-full rounded-md border border-(--personnel-border) bg-(--personnel-page) p-3 text-sm leading-6 text-(--personnel-text) outline-none transition placeholder:text-(--personnel-text-muted) focus:border-(--personnel-accent)/60"
             onChange={(event) => setDraft(event.target.value)}
             placeholder="Une information ponctuelle a garder..."
             value={draft}
           />
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-[#A7B0C0]">
+            <p className="text-sm text-(--personnel-text-secondary)">
               {draftTouched && !draftCheck.ok ? (
-                <span className="text-[#fbbf24]">{draftCheck.error}</span>
+                <span className="text-(--personnel-alert)">{draftCheck.error}</span>
               ) : (
                 `${draft.trim().length} / ${NOTE_CONTENT_MAX_LENGTH} caracteres`
               )}
             </p>
             <button
-              className="rounded-md border border-[#39E6D0]/60 bg-[#39E6D0]/15 px-4 py-2 text-sm font-semibold text-[#39E6D0] transition hover:bg-[#39E6D0]/25 disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-md border border-(--personnel-accent)/60 bg-(--personnel-accent)/15 px-4 py-2 text-sm font-semibold text-(--personnel-accent) transition hover:bg-(--personnel-accent)/25 disabled:cursor-not-allowed disabled:opacity-40"
               disabled={!canSubmitDraft}
               onClick={submitDraft}
               type="button"
@@ -348,33 +348,33 @@ export function PersonalNotesPanel() {
       </PersonalModuleCard>
 
       {error ? (
-        <div className="rounded-md border border-[#f87171]/40 bg-[#f87171]/10 p-4">
-          <p className="text-sm text-[#fecaca]">{error}</p>
+        <div className="rounded-md border border-(--personnel-error)/40 bg-(--personnel-error)/10 p-4">
+          <p className="text-sm text-(--personnel-error-text)">{error}</p>
         </div>
       ) : null}
 
       <PersonalModuleCard title="Notes enregistrées">
         {isLoading ? (
-          <p className="text-sm text-[#A7B0C0]">Chargement...</p>
+          <p className="text-sm text-(--personnel-text-secondary)">Chargement...</p>
         ) : notes.length === 0 ? (
           <PersonalEmptyState source="Aucune note pour le moment. La première que tu ajoutes apparaîtra ici." />
         ) : (
           <ul className="grid gap-3">
             {notes.map((note) => (
               <li
-                className="rounded-md border border-[#1D2A44] bg-[#03070B] p-4"
+                className="rounded-md border border-(--personnel-border) bg-(--personnel-page) p-4"
                 key={note.id}
               >
                 {editingId === note.id ? (
                   <div className="grid gap-3">
                     <textarea
-                      className="min-h-24 w-full rounded-md border border-[#1D2A44] bg-[#08111A] p-3 text-sm leading-6 text-[#F8FAFC] outline-none transition focus:border-[#39E6D0]/60"
+                      className="min-h-24 w-full rounded-md border border-(--personnel-border) bg-(--personnel-card) p-3 text-sm leading-6 text-(--personnel-text) outline-none transition focus:border-(--personnel-accent)/60"
                       onChange={(event) => setEditingValue(event.target.value)}
                       value={editingValue}
                     />
                     <div className="flex flex-wrap gap-2">
                       <button
-                        className="rounded-md border border-[#39E6D0]/60 bg-[#39E6D0]/15 px-3 py-1.5 text-sm font-semibold text-[#39E6D0] transition hover:bg-[#39E6D0]/25 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="rounded-md border border-(--personnel-accent)/60 bg-(--personnel-accent)/15 px-3 py-1.5 text-sm font-semibold text-(--personnel-accent) transition hover:bg-(--personnel-accent)/25 disabled:cursor-not-allowed disabled:opacity-40"
                         disabled={isSubmitting || !parseNoteContentValue(editingValue).ok}
                         onClick={() => saveEdit(note.id)}
                         type="button"
@@ -382,7 +382,7 @@ export function PersonalNotesPanel() {
                         Enregistrer
                       </button>
                       <button
-                        className="rounded-md border border-[#1D2A44] bg-[#08111A] px-3 py-1.5 text-sm font-semibold text-[#A7B0C0] transition hover:text-[#F8FAFC]"
+                        className="rounded-md border border-(--personnel-border) bg-(--personnel-card) px-3 py-1.5 text-sm font-semibold text-(--personnel-text-secondary) transition hover:text-(--personnel-text)"
                         onClick={() => {
                           setEditingId(null);
                           setEditingValue("");
@@ -395,11 +395,11 @@ export function PersonalNotesPanel() {
                   </div>
                 ) : (
                   <div className="grid gap-3">
-                    <p className="whitespace-pre-wrap text-sm leading-6 text-[#F8FAFC]">
+                    <p className="whitespace-pre-wrap text-sm leading-6 text-(--personnel-text)">
                       {note.content}
                     </p>
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <p className="text-xs text-[#64748b]">
+                      <p className="text-xs text-(--personnel-text-muted)">
                         {formatNoteTimestamp(note.createdAt)}
                         {note.updatedAt !== note.createdAt
                           ? ` · modifiée le ${formatNoteTimestamp(note.updatedAt)}`
@@ -408,11 +408,11 @@ export function PersonalNotesPanel() {
                       <div className="flex flex-wrap items-center gap-2">
                         {confirmingDeleteId === note.id ? (
                           <>
-                            <span className="text-sm text-[#fbbf24]">
+                            <span className="text-sm text-(--personnel-alert)">
                               Confirmer l&apos;archivage ?
                             </span>
                             <button
-                              className="rounded-md border border-[#f87171]/50 bg-[#f87171]/15 px-3 py-1.5 text-sm font-semibold text-[#fecaca] transition hover:bg-[#f87171]/25 disabled:cursor-not-allowed disabled:opacity-40"
+                              className="rounded-md border border-(--personnel-error)/50 bg-(--personnel-error)/15 px-3 py-1.5 text-sm font-semibold text-(--personnel-error-text) transition hover:bg-(--personnel-error)/25 disabled:cursor-not-allowed disabled:opacity-40"
                               disabled={isSubmitting}
                               onClick={() => confirmDelete(note.id)}
                               type="button"
@@ -420,7 +420,7 @@ export function PersonalNotesPanel() {
                               Archiver
                             </button>
                             <button
-                              className="rounded-md border border-[#1D2A44] bg-[#08111A] px-3 py-1.5 text-sm font-semibold text-[#A7B0C0] transition hover:text-[#F8FAFC]"
+                              className="rounded-md border border-(--personnel-border) bg-(--personnel-card) px-3 py-1.5 text-sm font-semibold text-(--personnel-text-secondary) transition hover:text-(--personnel-text)"
                               onClick={() => setConfirmingDeleteId(null)}
                               type="button"
                             >
@@ -430,7 +430,7 @@ export function PersonalNotesPanel() {
                         ) : (
                           <>
                             <button
-                              className="rounded-md border border-[#1D2A44] bg-[#08111A] px-3 py-1.5 text-sm font-semibold text-[#A7B0C0] transition hover:border-[#39E6D0]/40 hover:text-[#F8FAFC]"
+                              className="rounded-md border border-(--personnel-border) bg-(--personnel-card) px-3 py-1.5 text-sm font-semibold text-(--personnel-text-secondary) transition hover:border-(--personnel-accent)/40 hover:text-(--personnel-text)"
                               onClick={() => {
                                 setEditingId(note.id);
                                 setEditingValue(note.content);
@@ -441,7 +441,7 @@ export function PersonalNotesPanel() {
                               Modifier
                             </button>
                             <button
-                              className="rounded-md border border-[#1D2A44] bg-[#08111A] px-3 py-1.5 text-sm font-semibold text-[#A7B0C0] transition hover:border-[#f87171]/50 hover:text-[#fecaca]"
+                              className="rounded-md border border-(--personnel-border) bg-(--personnel-card) px-3 py-1.5 text-sm font-semibold text-(--personnel-text-secondary) transition hover:border-(--personnel-error)/50 hover:text-(--personnel-error-text)"
                               onClick={() => {
                                 setConfirmingDeleteId(note.id);
                                 setEditingId(null);
@@ -471,7 +471,7 @@ export function PersonalNotesPanel() {
       {archivedCount > 0 || showArchived ? (
         <div className="grid gap-3">
           <button
-            className="justify-self-start rounded-md border border-[#1D2A44] bg-[#08111A] px-3 py-1.5 text-sm font-semibold text-[#A7B0C0] transition hover:border-[#39E6D0]/40 hover:text-[#F8FAFC]"
+            className="justify-self-start rounded-md border border-(--personnel-border) bg-(--personnel-card) px-3 py-1.5 text-sm font-semibold text-(--personnel-text-secondary) transition hover:border-(--personnel-accent)/40 hover:text-(--personnel-text)"
             onClick={() => (showArchived ? setShowArchived(false) : openArchives())}
             type="button"
           >
@@ -481,27 +481,27 @@ export function PersonalNotesPanel() {
           {showArchived ? (
             <PersonalModuleCard title="Archives">
               {isLoadingArchived ? (
-                <p className="text-sm text-[#A7B0C0]">Chargement...</p>
+                <p className="text-sm text-(--personnel-text-secondary)">Chargement...</p>
               ) : archivedNotes.length === 0 ? (
                 <PersonalEmptyState source="Aucune note archivée." />
               ) : (
                 <ul className="grid gap-3">
                   {archivedNotes.map((note) => (
                     <li
-                      className="rounded-md border border-dashed border-[#1D2A44] bg-[#03070B] p-4"
+                      className="rounded-md border border-dashed border-(--personnel-border) bg-(--personnel-page) p-4"
                       key={note.id}
                     >
                       <div className="grid gap-3">
-                        <p className="whitespace-pre-wrap text-sm leading-6 text-[#A7B0C0]">
+                        <p className="whitespace-pre-wrap text-sm leading-6 text-(--personnel-text-secondary)">
                           {note.content}
                         </p>
                         <div className="flex flex-wrap items-center justify-between gap-3">
-                          <p className="text-xs text-[#64748b]">
+                          <p className="text-xs text-(--personnel-text-muted)">
                             Archivée le {formatNoteTimestamp(note.archivedAt)}
                           </p>
                           <div className="flex flex-wrap gap-2">
                             <button
-                              className="rounded-md border border-[#39E6D0]/60 bg-[#39E6D0]/15 px-3 py-1.5 text-sm font-semibold text-[#39E6D0] transition hover:bg-[#39E6D0]/25 disabled:cursor-not-allowed disabled:opacity-40"
+                              className="rounded-md border border-(--personnel-accent)/60 bg-(--personnel-accent)/15 px-3 py-1.5 text-sm font-semibold text-(--personnel-accent) transition hover:bg-(--personnel-accent)/25 disabled:cursor-not-allowed disabled:opacity-40"
                               disabled={isSubmitting}
                               onClick={() => restoreNote(note.id)}
                               type="button"
@@ -509,7 +509,7 @@ export function PersonalNotesPanel() {
                               Restaurer
                             </button>
                             <button
-                              className="rounded-md border border-[#f87171]/50 bg-[#f87171]/10 px-3 py-1.5 text-sm font-semibold text-[#fecaca] transition hover:bg-[#f87171]/20 disabled:cursor-not-allowed disabled:opacity-40"
+                              className="rounded-md border border-(--personnel-error)/50 bg-(--personnel-error)/10 px-3 py-1.5 text-sm font-semibold text-(--personnel-error-text) transition hover:bg-(--personnel-error)/20 disabled:cursor-not-allowed disabled:opacity-40"
                               disabled={isSubmitting}
                               onClick={() => setConfirmingPermanentId(note.id)}
                               type="button"
@@ -525,23 +525,23 @@ export function PersonalNotesPanel() {
                             generique ne protegerait de rien entre deux notes
                             archivees qui se ressemblent. */}
                         {confirmingPermanentId === note.id ? (
-                          <div className="grid gap-3 rounded-md border border-[#f87171]/40 bg-[#f87171]/10 p-3">
+                          <div className="grid gap-3 rounded-md border border-(--personnel-error)/40 bg-(--personnel-error)/10 p-3">
                             <div>
-                              <p className="text-sm font-semibold text-[#fecaca]">
+                              <p className="text-sm font-semibold text-(--personnel-error-text)">
                                 Supprimer définitivement cette note ?
                               </p>
-                              <p className="mt-1 text-sm italic leading-6 text-[#fecaca]">
+                              <p className="mt-1 text-sm italic leading-6 text-(--personnel-error-text)">
                                 « {erasurePreview(note.content)} »
                               </p>
                             </div>
-                            <p className="text-sm leading-6 text-[#fecaca]">
+                            <p className="text-sm leading-6 text-(--personnel-error-text)">
                               Cette note sera définitivement supprimée. Il n&apos;y a pas de
                               corbeille et aucune sauvegarde n&apos;existe. Les autres
                               éléments archivés ne sont pas touchés.
                             </p>
                             <div className="flex flex-wrap gap-2">
                               <button
-                                className="rounded-md border border-[#f87171]/50 bg-[#f87171]/15 px-3 py-1.5 text-sm font-semibold text-[#fecaca] transition hover:bg-[#f87171]/25 disabled:cursor-not-allowed disabled:opacity-40"
+                                className="rounded-md border border-(--personnel-error)/50 bg-(--personnel-error)/15 px-3 py-1.5 text-sm font-semibold text-(--personnel-error-text) transition hover:bg-(--personnel-error)/25 disabled:cursor-not-allowed disabled:opacity-40"
                                 disabled={isSubmitting}
                                 onClick={() => permanentlyDeleteNote(note.id)}
                                 type="button"
@@ -549,7 +549,7 @@ export function PersonalNotesPanel() {
                                 {isSubmitting ? "Suppression..." : "Confirmer"}
                               </button>
                               <button
-                                className="rounded-md border border-[#1D2A44] bg-[#08111A] px-3 py-1.5 text-sm font-semibold text-[#A7B0C0] transition hover:text-[#F8FAFC]"
+                                className="rounded-md border border-(--personnel-border) bg-(--personnel-card) px-3 py-1.5 text-sm font-semibold text-(--personnel-text-secondary) transition hover:text-(--personnel-text)"
                                 disabled={isSubmitting}
                                 onClick={() => setConfirmingPermanentId(null)}
                                 type="button"

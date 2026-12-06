@@ -78,14 +78,14 @@ function FrequencyPicker({
   const pill = (active: boolean) =>
     `rounded-md border px-3 py-1.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40 ${
       active
-        ? "border-[#39E6D0]/60 bg-[#39E6D0]/15 text-[#39E6D0]"
-        : "border-[#1D2A44] bg-[#08111A] text-[#A7B0C0] hover:border-[#39E6D0]/40 hover:text-[#F8FAFC]"
+        ? "border-(--personnel-accent)/60 bg-(--personnel-accent)/15 text-(--personnel-accent)"
+        : "border-(--personnel-border) bg-(--personnel-card) text-(--personnel-text-secondary) hover:border-(--personnel-accent)/40 hover:text-(--personnel-text)"
     }`;
 
   return (
     <div className="grid gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm text-[#A7B0C0]">Fréquence</span>
+        <span className="text-sm text-(--personnel-text-secondary)">Fréquence</span>
         <button
           aria-pressed={frequencyType === "daily"}
           className={pill(frequencyType === "daily")}
@@ -108,15 +108,15 @@ function FrequencyPicker({
 
       {frequencyType === "weekly" ? (
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm text-[#A7B0C0]">Objectif</span>
+          <span className="text-sm text-(--personnel-text-secondary)">Objectif</span>
           {WEEKLY_TARGETS.map((target) => (
             <button
               aria-label={`${target} fois par semaine`}
               aria-pressed={frequencyTarget === target}
               className={`h-8 w-8 rounded-md border text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40 ${
                 frequencyTarget === target
-                  ? "border-[#39E6D0]/60 bg-[#39E6D0]/15 text-[#39E6D0]"
-                  : "border-[#1D2A44] bg-[#08111A] text-[#A7B0C0] hover:border-[#39E6D0]/40 hover:text-[#F8FAFC]"
+                  ? "border-(--personnel-accent)/60 bg-(--personnel-accent)/15 text-(--personnel-accent)"
+                  : "border-(--personnel-border) bg-(--personnel-card) text-(--personnel-text-secondary) hover:border-(--personnel-accent)/40 hover:text-(--personnel-text)"
               }`}
               disabled={disabled}
               key={target}
@@ -466,7 +466,7 @@ export function PersonalHabitsPanel() {
       <PersonalModuleCard title="Nouvelle habitude">
         <div className="grid gap-3">
           <input
-            className="w-full rounded-md border border-[#1D2A44] bg-[#03070B] p-3 text-sm text-[#F8FAFC] outline-none transition placeholder:text-[#64748b] focus:border-[#39E6D0]/60"
+            className="w-full rounded-md border border-(--personnel-border) bg-(--personnel-page) p-3 text-sm text-(--personnel-text) outline-none transition placeholder:text-(--personnel-text-muted) focus:border-(--personnel-accent)/60"
             maxLength={HABIT_NAME_MAX_LENGTH}
             onChange={(event) => setDraftName(event.target.value)}
             placeholder="Lire 20 minutes, courir, méditer..."
@@ -483,15 +483,15 @@ export function PersonalHabitsPanel() {
             }}
           />
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-[#A7B0C0]">
+            <p className="text-sm text-(--personnel-text-secondary)">
               {draftTouched && !draftCheck.ok ? (
-                <span className="text-[#fbbf24]">{draftCheck.error}</span>
+                <span className="text-(--personnel-alert)">{draftCheck.error}</span>
               ) : (
                 `${draftName.trim().length} / ${HABIT_NAME_MAX_LENGTH} caracteres`
               )}
             </p>
             <button
-              className="rounded-md border border-[#39E6D0]/60 bg-[#39E6D0]/15 px-4 py-2 text-sm font-semibold text-[#39E6D0] transition hover:bg-[#39E6D0]/25 disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-md border border-(--personnel-accent)/60 bg-(--personnel-accent)/15 px-4 py-2 text-sm font-semibold text-(--personnel-accent) transition hover:bg-(--personnel-accent)/25 disabled:cursor-not-allowed disabled:opacity-40"
               disabled={!draftCheck.ok || isSubmitting}
               onClick={createHabit}
               type="button"
@@ -503,27 +503,27 @@ export function PersonalHabitsPanel() {
       </PersonalModuleCard>
 
       {error ? (
-        <div className="rounded-md border border-[#f87171]/40 bg-[#f87171]/10 p-4">
-          <p className="text-sm text-[#fecaca]">{error}</p>
+        <div className="rounded-md border border-(--personnel-error)/40 bg-(--personnel-error)/10 p-4">
+          <p className="text-sm text-(--personnel-error-text)">{error}</p>
         </div>
       ) : null}
 
       <PersonalModuleCard title="Habitudes suivies">
         {isLoading ? (
-          <p className="text-sm text-[#A7B0C0]">Chargement...</p>
+          <p className="text-sm text-(--personnel-text-secondary)">Chargement...</p>
         ) : habits.length === 0 ? (
           <PersonalEmptyState source="Aucune habitude pour le moment. La première que tu ajoutes apparaîtra ici." />
         ) : (
           <ul className="grid gap-3">
             {habits.map((habit) => (
               <li
-                className="rounded-md border border-[#1D2A44] bg-[#03070B] p-4"
+                className="rounded-md border border-(--personnel-border) bg-(--personnel-page) p-4"
                 key={habit.id}
               >
                 {editingId === habit.id ? (
                   <div className="grid gap-3">
                     <input
-                      className="w-full rounded-md border border-[#1D2A44] bg-[#08111A] p-3 text-sm text-[#F8FAFC] outline-none transition focus:border-[#39E6D0]/60"
+                      className="w-full rounded-md border border-(--personnel-border) bg-(--personnel-card) p-3 text-sm text-(--personnel-text) outline-none transition focus:border-(--personnel-accent)/60"
                       maxLength={HABIT_NAME_MAX_LENGTH}
                       onChange={(event) => setEditingName(event.target.value)}
                       type="text"
@@ -540,7 +540,7 @@ export function PersonalHabitsPanel() {
                     />
                     <div className="flex flex-wrap gap-2">
                       <button
-                        className="rounded-md border border-[#39E6D0]/60 bg-[#39E6D0]/15 px-3 py-1.5 text-sm font-semibold text-[#39E6D0] transition hover:bg-[#39E6D0]/25 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="rounded-md border border-(--personnel-accent)/60 bg-(--personnel-accent)/15 px-3 py-1.5 text-sm font-semibold text-(--personnel-accent) transition hover:bg-(--personnel-accent)/25 disabled:cursor-not-allowed disabled:opacity-40"
                         disabled={isSubmitting || !parseHabitNameValue(editingName).ok}
                         onClick={() => saveEdit(habit.id)}
                         type="button"
@@ -548,7 +548,7 @@ export function PersonalHabitsPanel() {
                         Enregistrer
                       </button>
                       <button
-                        className="rounded-md border border-[#1D2A44] bg-[#08111A] px-3 py-1.5 text-sm font-semibold text-[#A7B0C0] transition hover:text-[#F8FAFC]"
+                        className="rounded-md border border-(--personnel-border) bg-(--personnel-card) px-3 py-1.5 text-sm font-semibold text-(--personnel-text-secondary) transition hover:text-(--personnel-text)"
                         onClick={() => setEditingId(null)}
                         type="button"
                       >
@@ -560,8 +560,8 @@ export function PersonalHabitsPanel() {
                   <div className="grid gap-3">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-[#F8FAFC]">{habit.name}</p>
-                        <p className="mt-1 text-xs text-[#64748b]">
+                        <p className="text-sm font-semibold text-(--personnel-text)">{habit.name}</p>
+                        <p className="mt-1 text-xs text-(--personnel-text-muted)">
                           {frequencyLabel(habit)}
                           {habit.frequencyType === "weekly"
                             ? ` · ${habit.currentPeriodCount}/${habit.currentPeriodTarget} cette semaine`
@@ -571,8 +571,8 @@ export function PersonalHabitsPanel() {
                       <button
                         className={`rounded-md border px-3 py-1.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40 ${
                           habit.completedToday
-                            ? "border-[#39E6D0]/60 bg-[#39E6D0]/15 text-[#39E6D0] hover:bg-[#39E6D0]/25"
-                            : "border-[#1D2A44] bg-[#08111A] text-[#A7B0C0] hover:border-[#39E6D0]/40 hover:text-[#F8FAFC]"
+                            ? "border-(--personnel-accent)/60 bg-(--personnel-accent)/12 text-(--personnel-accent) hover:bg-(--personnel-accent)/25"
+                            : "border-(--personnel-border) bg-(--personnel-card) text-(--personnel-text-secondary) hover:border-(--personnel-accent)/40 hover:text-(--personnel-text)"
                         }`}
                         disabled={pendingId === habit.id || isSubmitting}
                         onClick={() => toggleToday(habit)}
@@ -583,15 +583,15 @@ export function PersonalHabitsPanel() {
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <p className="text-xs text-[#64748b]">
+                      <p className="text-xs text-(--personnel-text-muted)">
                         {streakLabel(habit)} · {constancyLabel(habit)}
                       </p>
                       <div className="flex flex-wrap items-center gap-2">
                         {confirmingArchiveId === habit.id ? (
                           <>
-                            <span className="text-sm text-[#fbbf24]">Archiver ?</span>
+                            <span className="text-sm text-(--personnel-alert)">Archiver ?</span>
                             <button
-                              className="rounded-md border border-[#f87171]/50 bg-[#f87171]/15 px-3 py-1.5 text-sm font-semibold text-[#fecaca] transition hover:bg-[#f87171]/25 disabled:cursor-not-allowed disabled:opacity-40"
+                              className="rounded-md border border-(--personnel-error)/50 bg-(--personnel-error)/15 px-3 py-1.5 text-sm font-semibold text-(--personnel-error-text) transition hover:bg-(--personnel-error)/25 disabled:cursor-not-allowed disabled:opacity-40"
                               disabled={isSubmitting}
                               onClick={() => confirmArchive(habit.id)}
                               type="button"
@@ -599,7 +599,7 @@ export function PersonalHabitsPanel() {
                               Archiver
                             </button>
                             <button
-                              className="rounded-md border border-[#1D2A44] bg-[#08111A] px-3 py-1.5 text-sm font-semibold text-[#A7B0C0] transition hover:text-[#F8FAFC]"
+                              className="rounded-md border border-(--personnel-border) bg-(--personnel-card) px-3 py-1.5 text-sm font-semibold text-(--personnel-text-secondary) transition hover:text-(--personnel-text)"
                               onClick={() => setConfirmingArchiveId(null)}
                               type="button"
                             >
@@ -609,7 +609,7 @@ export function PersonalHabitsPanel() {
                         ) : (
                           <>
                             <button
-                              className="rounded-md border border-[#1D2A44] bg-[#08111A] px-3 py-1.5 text-sm font-semibold text-[#A7B0C0] transition hover:border-[#39E6D0]/40 hover:text-[#F8FAFC]"
+                              className="rounded-md border border-(--personnel-border) bg-(--personnel-card) px-3 py-1.5 text-sm font-semibold text-(--personnel-text-secondary) transition hover:border-(--personnel-accent)/40 hover:text-(--personnel-text)"
                               onClick={() => {
                                 setEditingId(habit.id);
                                 setEditingName(habit.name);
@@ -622,7 +622,7 @@ export function PersonalHabitsPanel() {
                               Modifier
                             </button>
                             <button
-                              className="rounded-md border border-[#1D2A44] bg-[#08111A] px-3 py-1.5 text-sm font-semibold text-[#A7B0C0] transition hover:border-[#f87171]/50 hover:text-[#fecaca]"
+                              className="rounded-md border border-(--personnel-border) bg-(--personnel-card) px-3 py-1.5 text-sm font-semibold text-(--personnel-text-secondary) transition hover:border-(--personnel-error)/50 hover:text-(--personnel-error-text)"
                               onClick={() => {
                                 setConfirmingArchiveId(habit.id);
                                 setEditingId(null);
@@ -656,7 +656,7 @@ export function PersonalHabitsPanel() {
       {archivedCount > 0 || showArchived ? (
         <div className="grid gap-3">
           <button
-            className="justify-self-start rounded-md border border-[#1D2A44] bg-[#08111A] px-3 py-1.5 text-sm font-semibold text-[#A7B0C0] transition hover:border-[#39E6D0]/40 hover:text-[#F8FAFC]"
+            className="justify-self-start rounded-md border border-(--personnel-border) bg-(--personnel-card) px-3 py-1.5 text-sm font-semibold text-(--personnel-text-secondary) transition hover:border-(--personnel-accent)/40 hover:text-(--personnel-text)"
             onClick={() => (showArchived ? setShowArchived(false) : openArchives())}
             type="button"
           >
@@ -666,21 +666,21 @@ export function PersonalHabitsPanel() {
           {showArchived ? (
             <PersonalModuleCard title="Archives">
               {isLoadingArchived ? (
-                <p className="text-sm text-[#A7B0C0]">Chargement...</p>
+                <p className="text-sm text-(--personnel-text-secondary)">Chargement...</p>
               ) : archivedHabits.length === 0 ? (
                 <PersonalEmptyState source="Aucune habitude archivée." />
               ) : (
                 <ul className="grid gap-3">
                   {archivedHabits.map((habit) => (
                     <li
-                      className="rounded-md border border-dashed border-[#1D2A44] bg-[#03070B] p-4"
+                      className="rounded-md border border-dashed border-(--personnel-border) bg-(--personnel-page) p-4"
                       key={habit.id}
                     >
                       <div className="grid gap-3">
                         <div className="flex flex-wrap items-center justify-between gap-3">
                           <div className="min-w-0">
-                            <p className="text-sm font-semibold text-[#A7B0C0]">{habit.name}</p>
-                            <p className="mt-1 text-xs text-[#64748b]">
+                            <p className="text-sm font-semibold text-(--personnel-text-secondary)">{habit.name}</p>
+                            <p className="mt-1 text-xs text-(--personnel-text-muted)">
                               {frequencyLabel(habit)} · archivée le{" "}
                               {formatArchivedAt(habit.archivedAt)} ·{" "}
                               {habit.completionCount} réalisation
@@ -690,7 +690,7 @@ export function PersonalHabitsPanel() {
                           </div>
                           <div className="flex flex-wrap gap-2">
                             <button
-                              className="rounded-md border border-[#39E6D0]/60 bg-[#39E6D0]/15 px-3 py-1.5 text-sm font-semibold text-[#39E6D0] transition hover:bg-[#39E6D0]/25 disabled:cursor-not-allowed disabled:opacity-40"
+                              className="rounded-md border border-(--personnel-accent)/60 bg-(--personnel-accent)/15 px-3 py-1.5 text-sm font-semibold text-(--personnel-accent) transition hover:bg-(--personnel-accent)/25 disabled:cursor-not-allowed disabled:opacity-40"
                               disabled={isSubmitting}
                               onClick={() => restoreHabit(habit.id)}
                               type="button"
@@ -698,7 +698,7 @@ export function PersonalHabitsPanel() {
                               Restaurer
                             </button>
                             <button
-                              className="rounded-md border border-[#f87171]/50 bg-[#f87171]/10 px-3 py-1.5 text-sm font-semibold text-[#fecaca] transition hover:bg-[#f87171]/20 disabled:cursor-not-allowed disabled:opacity-40"
+                              className="rounded-md border border-(--personnel-error)/50 bg-(--personnel-error)/10 px-3 py-1.5 text-sm font-semibold text-(--personnel-error-text) transition hover:bg-(--personnel-error)/20 disabled:cursor-not-allowed disabled:opacity-40"
                               disabled={isSubmitting}
                               onClick={() => setConfirmingPermanentId(habit.id)}
                               type="button"
@@ -717,16 +717,16 @@ export function PersonalHabitsPanel() {
                             ArchivedPersonalHabit continue de ne porter aucune
                             statistique. */}
                         {confirmingPermanentId === habit.id ? (
-                          <div className="grid gap-3 rounded-md border border-[#f87171]/40 bg-[#f87171]/10 p-3">
+                          <div className="grid gap-3 rounded-md border border-(--personnel-error)/40 bg-(--personnel-error)/10 p-3">
                             <div>
-                              <p className="text-sm font-semibold text-[#fecaca]">
+                              <p className="text-sm font-semibold text-(--personnel-error-text)">
                                 Supprimer définitivement cette habitude ?
                               </p>
-                              <p className="mt-1 text-sm italic leading-6 text-[#fecaca]">
+                              <p className="mt-1 text-sm italic leading-6 text-(--personnel-error-text)">
                                 « {habit.name} »
                               </p>
                             </div>
-                            <p className="text-sm leading-6 text-[#fecaca]">
+                            <p className="text-sm leading-6 text-(--personnel-error-text)">
                               Cette habitude sera définitivement supprimée
                               {habit.completionCount > 0
                                 ? `, ainsi que ses ${habit.completionCount} réalisation${
@@ -738,7 +738,7 @@ export function PersonalHabitsPanel() {
                             </p>
                             <div className="flex flex-wrap gap-2">
                               <button
-                                className="rounded-md border border-[#f87171]/50 bg-[#f87171]/15 px-3 py-1.5 text-sm font-semibold text-[#fecaca] transition hover:bg-[#f87171]/25 disabled:cursor-not-allowed disabled:opacity-40"
+                                className="rounded-md border border-(--personnel-error)/50 bg-(--personnel-error)/15 px-3 py-1.5 text-sm font-semibold text-(--personnel-error-text) transition hover:bg-(--personnel-error)/25 disabled:cursor-not-allowed disabled:opacity-40"
                                 disabled={isSubmitting}
                                 onClick={() => permanentlyDeleteHabit(habit.id)}
                                 type="button"
@@ -746,7 +746,7 @@ export function PersonalHabitsPanel() {
                                 {isSubmitting ? "Suppression..." : "Confirmer"}
                               </button>
                               <button
-                                className="rounded-md border border-[#1D2A44] bg-[#08111A] px-3 py-1.5 text-sm font-semibold text-[#A7B0C0] transition hover:text-[#F8FAFC]"
+                                className="rounded-md border border-(--personnel-border) bg-(--personnel-card) px-3 py-1.5 text-sm font-semibold text-(--personnel-text-secondary) transition hover:text-(--personnel-text)"
                                 disabled={isSubmitting}
                                 onClick={() => setConfirmingPermanentId(null)}
                                 type="button"

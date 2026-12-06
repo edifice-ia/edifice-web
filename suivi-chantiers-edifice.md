@@ -1,24 +1,37 @@
 # Suivi des chantiers — L'Édifice
 
-*Chantiers 4 et 5 mis à jour le 24 août 2026, chantier 6 le 3 septembre 2026, vérifiés contre le code, l'historique git et la base. Une date du chantier 4 requalifiée le 14 septembre 2026, sans re-vérification du reste du chantier. Chantier 7 ouvert le 28 septembre 2026, et une affirmation du chantier 6 corrigée le même jour ; migration du chantier 7 appliquée en base, compte rendu du 4 octobre 2026. Les chantiers 1, 2 et 3 datent du 28 juillet 2026 et n'ont pas été re-vérifiés depuis. Chantier 8 (EDIFICE ACADEMY) ouvert le 22 novembre 2026 ; le même jour, le statut du chantier 2 est re-vérifié contre git et le code, et la priorité des chantiers change (DEC-014).*
+*Chantiers 4 et 5 mis à jour le 24 août 2026, chantier 6 le 3 septembre 2026, vérifiés contre le code, l'historique git et la base. Une date du chantier 4 requalifiée le 14 septembre 2026, sans re-vérification du reste du chantier. Chantier 7 ouvert le 28 septembre 2026, et une affirmation du chantier 6 corrigée le même jour ; migration du chantier 7 appliquée en base, compte rendu du 4 octobre 2026. Les chantiers 1, 2 et 3 datent du 28 juillet 2026 et n'ont pas été re-vérifiés depuis. Chantier 8 (EDIFICE ACADEMY) ouvert le 22 novembre 2026 ; le même jour, le statut du chantier 2 est re-vérifié contre git et le code, et la priorité des chantiers change (DEC-014). Le 30 novembre 2026, Academy est mis en pause et le pôle Personnel repris en version mobile (DEC-017) : chantier 9 ouvert, priorités réordonnées.*
 
 *Principe de ce document, inchangé : chaque état est vérifié contre le code et l'historique git, jamais contre la version précédente de ce fichier.*
 
 ## Priorités (par urgence réelle)
 
-*Réordonnées le 22 novembre 2026 : EDIFICE ACADEMY devient la priorité de développement et le pôle Personnel est mis en pause — [DEC-014](knowledge/Documentation-Technique-Code/03_Decisions.md). L'ordre ci-dessous distingue la priorité de développement de ce qui la bloque.*
+*Réordonnées le 30 novembre 2026 : le pôle Personnel redevient la priorité de développement, en version mobile, et Academy est mis en pause — [DEC-017](knowledge/Documentation-Technique-Code/03_Decisions.md), qui révise les priorités de [DEC-014](knowledge/Documentation-Technique-Code/03_Decisions.md) (22 novembre 2026). L'ordre ci-dessous distingue la priorité de développement de ce qui la bloque.*
 
-1. **Chantier 8 — EDIFICE ACADEMY.** Priorité de développement. Étape 0 faite le 22 novembre 2026 ; **étape 1 (squelette, sans données) faite le 24 novembre 2026**. L'étape 2 attend une demande explicite du porteur du projet. Voir plus bas.
-2. ~~**Chantier 2 — Audit de sécurité.**~~ **Clos le 22 novembre 2026** par déclaration du porteur du projet, sous réserve de l'exception TikTok, à réexaminer à la fin de la revue. Les commits du correctif (`91cbfda`, `d3a6427`, `3e2047e`) sont locaux, non poussés : le correctif du `CRON_SECRET` n'est pas déployé tant qu'ils ne le sont pas. Voir plus bas.
-3. **Chantier 7 — Privilèges hérités sur neuf tables service-role.** Migration **appliquée et vérifiée en base** (compte rendu du 4 octobre 2026). Le 22 novembre 2026, deux de ses points ouverts sont levés : le contenu des quatre policies `{public}` de `content_drafts` est lu (restreint au propriétaire, à supprimer par la migration `20261122100000`), et les deux tables non identifiées sont `project_memory` et `project_memory_audit_log`. Restent les deux limites de vérification et les gardes Calendrier. Voir plus bas.
-4. ~~**Chantier 1 — Module Vitals (étape 6, UI).**~~ **En pause** avec le pôle Personnel depuis le 22 novembre 2026, et déjà de fait depuis juillet faute d'accès Garmin. Le travail non committé — `lib/server/personal/daily-briefs-store.ts` et `app/api/personal/daily-brief/` — reste hors de l'index, intact.
-5. ~~**Chantier 5 — Mise en conformité DEC-007 sur `/api/personal/`.**~~ **Terminé** le 24 août 2026 : dix routes converties, quatorze fichiers désormais conformes sous ce chemin. Voir plus bas.
-6. ~~**Chantier 6 — Privilèges hérités du défaut de schéma.**~~ **Terminé** le 30 août 2026, chantier imprévu : cinq tables corrigées et défaut du schéma restreint. Le même défaut subsiste sur d'autres tables : voir le chantier 7.
-7. ~~**Chantier 3 — Audit Observatoire.**~~ **Terminé** le 22 juillet 2026 (`4280a8d`), vérifié dans le code le 28 juillet. Voir plus bas.
+1. **Chantier 9 — Pôle Personnel en version mobile.** Priorité de développement depuis le 30 novembre 2026. Étape 2 (DEC-017) validée ; **étape 3, coque mobile, en cours** sur la branche `personnel-mobile-coque`, non commitée. Voir plus bas.
+2. ~~**Chantier 8 — EDIFICE ACADEMY.**~~ **En pause depuis le 30 novembre 2026** (DEC-017). Dernière étape poussée : 2b-2. Le code existant reste en service, dans l'état documenté ; aucune étape nouvelle n'est lancée pendant la pause. Voir plus bas.
+3. ~~**Chantier 2 — Audit de sécurité.**~~ **Clos le 22 novembre 2026** par déclaration du porteur du projet, sous réserve de l'exception TikTok, à réexaminer à la fin de la revue. Les commits du correctif (`91cbfda`, `d3a6427`, `3e2047e`) sont locaux, non poussés : le correctif du `CRON_SECRET` n'est pas déployé tant qu'ils ne le sont pas. Voir plus bas.
+4. **Chantier 7 — Privilèges hérités sur neuf tables service-role.** Migration **appliquée et vérifiée en base** (compte rendu du 4 octobre 2026). Le 22 novembre 2026, deux de ses points ouverts sont levés : le contenu des quatre policies `{public}` de `content_drafts` est lu (restreint au propriétaire, à supprimer par la migration `20261122100000`), et les deux tables non identifiées sont `project_memory` et `project_memory_audit_log`. Restent les deux limites de vérification et les gardes Calendrier. Voir plus bas.
+5. ~~**Chantier 1 — Module Vitals (étape 6, UI).**~~ **Toujours en pause**, bien que le pôle Personnel soit repris le 30 novembre 2026 : DEC-017 met le travail daily-brief de côté jusqu'à la vérification des journaux du cron `personal-daily-brief` en production, et garde le module brief hors production. Déjà en pause de fait depuis juillet, faute d'accès Garmin. Le travail non committé — `lib/server/personal/daily-briefs-store.ts` et `app/api/personal/daily-brief/` — reste hors de l'index, intact.
+6. ~~**Chantier 5 — Mise en conformité DEC-007 sur `/api/personal/`.**~~ **Terminé** le 24 août 2026 : dix routes converties, quatorze fichiers désormais conformes sous ce chemin. Voir plus bas.
+7. ~~**Chantier 6 — Privilèges hérités du défaut de schéma.**~~ **Terminé** le 30 août 2026, chantier imprévu : cinq tables corrigées et défaut du schéma restreint. Le même défaut subsiste sur d'autres tables : voir le chantier 7.
+8. ~~**Chantier 3 — Audit Observatoire.**~~ **Terminé** le 22 juillet 2026 (`4280a8d`), vérifié dans le code le 28 juillet. Voir plus bas.
 
 ---
 
-## Chantier 8 — EDIFICE ACADEMY — ÉTAPES 0 ET 1 FAITES
+## Chantier 9 — Pôle Personnel en version mobile — ÉTAPE 3 EN COURS
+
+**Objectif** : rendre le pôle Personnel utilisable au quotidien sur iPhone, à travers une PWA. Décision : [DEC-017](knowledge/Documentation-Technique-Code/03_Decisions.md), qui fixe l'ordre de la première tranche : coque mobile, habitudes et tâches confortables au doigt, PWA minimale, correction de l'onglet Sources, interrupteurs par catégorie, puis première fonction IA (le brief du jour). Aucune tranche n'est déployée sans validation du porteur du projet sur iPhone.
+
+- **Étape 1 — état des lieux**, fait le 30 novembre 2026, en lecture seule.
+- **Étape 2 — décision**, DEC-017, validée et commitée le 30 novembre 2026 (`bb5389e`, local, non poussé).
+- **Étape 3 — coque mobile**, écrite le 30 novembre 2026 sur la branche `personnel-mobile-coque`, **non commitée**. Sous `lg`, sur `/interface/personnel` seulement : en-tête public, barre latérale, bandeau de session et pied de page masqués ; en-tête compact ; barre de navigation basse à cinq entrées (Aujourd'hui, Habitudes, Tâches, Calendrier, Plus). Balise viewport explicite, sans blocage du zoom. Au-dessus de `lg`, rien ne change. Détail dans [06_Modules.md](knowledge/Documentation-Technique-Code/06_Modules.md), section Personnel. **Rendu non vérifié sur un vrai téléphone ni dans un navigateur authentifié** : voir la section citée.
+
+---
+
+## Chantier 8 — EDIFICE ACADEMY — EN PAUSE DEPUIS LE 30 NOVEMBRE 2026
+
+> **En pause depuis le 30 novembre 2026** — [DEC-017](knowledge/Documentation-Technique-Code/03_Decisions.md). Le titre précédent de cette section, « Étapes 0 et 1 faites », était en retard sur le contenu ci-dessous, qui documente les étapes jusqu'à 2b-2. Le contenu n'est pas re-vérifié à l'occasion de la pause.
 
 **Objectif** : construire Academy, troisième espace de L'Édifice — environnement d'apprentissage autonome, accessible depuis la navigation principale, avec sa propre navigation intérieure. Cible : [22-espaces-et-marques.md](knowledge/Documentation-Strategique/Markdown/22-espaces-et-marques.md). Décisions : [DEC-014](knowledge/Documentation-Technique-Code/03_Decisions.md) (espace, priorité, pause de Personnel, hiérarchie pédagogique) et DEC-015 (service commun IA multi-fournisseurs, révise DEC-011).
 

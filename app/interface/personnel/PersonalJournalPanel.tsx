@@ -40,15 +40,15 @@ function MoodSelector({
 }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="text-sm text-[#A7B0C0]">Humeur</span>
+      <span className="text-sm text-(--personnel-text-secondary)">Humeur</span>
       {MOOD_VALUES.map((mood) => (
         <button
           aria-label={`Humeur ${mood} sur 5`}
           aria-pressed={value === mood}
           className={`h-8 w-8 rounded-md border text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40 ${
             value === mood
-              ? "border-[#39E6D0]/60 bg-[#39E6D0]/15 text-[#39E6D0]"
-              : "border-[#1D2A44] bg-[#08111A] text-[#A7B0C0] hover:border-[#39E6D0]/40 hover:text-[#F8FAFC]"
+              ? "border-(--personnel-accent)/60 bg-(--personnel-accent)/15 text-(--personnel-accent)"
+              : "border-(--personnel-border) bg-(--personnel-card) text-(--personnel-text-secondary) hover:border-(--personnel-accent)/40 hover:text-(--personnel-text)"
           }`}
           disabled={disabled}
           key={mood}
@@ -63,8 +63,8 @@ function MoodSelector({
         aria-pressed={value === null}
         className={`h-8 rounded-md border px-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40 ${
           value === null
-            ? "border-[#39E6D0]/60 bg-[#39E6D0]/15 text-[#39E6D0]"
-            : "border-[#1D2A44] bg-[#08111A] text-[#A7B0C0] hover:border-[#39E6D0]/40 hover:text-[#F8FAFC]"
+            ? "border-(--personnel-accent)/60 bg-(--personnel-accent)/15 text-(--personnel-accent)"
+            : "border-(--personnel-border) bg-(--personnel-card) text-(--personnel-text-secondary) hover:border-(--personnel-accent)/40 hover:text-(--personnel-text)"
         }`}
         disabled={disabled}
         onClick={() => onChange(null)}
@@ -112,8 +112,8 @@ function JournalCategoryTags({
         <li
           className={`rounded border px-2 py-0.5 text-xs ${
             muted
-              ? "border-dashed border-[#1D2A44] text-[#64748b]"
-              : "border-[#39E6D0]/30 bg-[#39E6D0]/10 text-[#39E6D0]"
+              ? "border-dashed border-(--personnel-border) text-(--personnel-text-muted)"
+              : "border-(--personnel-accent)/30 bg-(--personnel-accent)/10 text-(--personnel-accent)"
           }`}
           key={category.id}
         >
@@ -606,7 +606,7 @@ export function PersonalJournalPanel() {
       <div className="grid gap-3">
         <button
           aria-expanded={showCategories}
-          className="justify-self-start rounded-md border border-[#1D2A44] bg-[#08111A] px-3 py-1.5 text-sm font-semibold text-[#A7B0C0] transition hover:border-[#39E6D0]/40 hover:text-[#F8FAFC]"
+          className="justify-self-start rounded-md border border-(--personnel-border) bg-(--personnel-card) px-3 py-1.5 text-sm font-semibold text-(--personnel-text-secondary) transition hover:border-(--personnel-accent)/40 hover:text-(--personnel-text)"
           onClick={() => setShowCategories((current) => !current)}
           type="button"
         >
@@ -626,7 +626,7 @@ export function PersonalJournalPanel() {
       <PersonalModuleCard title="Nouvelle entrée">
         <div className="grid gap-3">
           <textarea
-            className="min-h-32 w-full rounded-md border border-[#1D2A44] bg-[#03070B] p-3 text-sm leading-6 text-[#F8FAFC] outline-none transition placeholder:text-[#64748b] focus:border-[#39E6D0]/60"
+            className="min-h-32 w-full rounded-md border border-(--personnel-border) bg-(--personnel-page) p-3 text-sm leading-6 text-(--personnel-text) outline-none transition placeholder:text-(--personnel-text-muted) focus:border-(--personnel-accent)/60"
             onChange={(event) => setDraft(event.target.value)}
             placeholder="Ce qui se passe, ce que tu en penses..."
             value={draft}
@@ -642,15 +642,15 @@ export function PersonalJournalPanel() {
             value={draftCategoryIds}
           />
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-[#A7B0C0]">
+            <p className="text-sm text-(--personnel-text-secondary)">
               {draftTouched && !draftCheck.ok ? (
-                <span className="text-[#fbbf24]">{draftCheck.error}</span>
+                <span className="text-(--personnel-alert)">{draftCheck.error}</span>
               ) : (
                 `${draft.trim().length} / ${JOURNAL_CONTENT_MAX_LENGTH} caracteres`
               )}
             </p>
             <button
-              className="rounded-md border border-[#39E6D0]/60 bg-[#39E6D0]/15 px-4 py-2 text-sm font-semibold text-[#39E6D0] transition hover:bg-[#39E6D0]/25 disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-md border border-(--personnel-accent)/60 bg-(--personnel-accent)/15 px-4 py-2 text-sm font-semibold text-(--personnel-accent) transition hover:bg-(--personnel-accent)/25 disabled:cursor-not-allowed disabled:opacity-40"
               disabled={!canSubmitDraft}
               onClick={submitDraft}
               type="button"
@@ -662,32 +662,32 @@ export function PersonalJournalPanel() {
       </PersonalModuleCard>
 
       {error ? (
-        <div className="rounded-md border border-[#f87171]/40 bg-[#f87171]/10 p-4">
-          <p className="text-sm text-[#fecaca]">{error}</p>
+        <div className="rounded-md border border-(--personnel-error)/40 bg-(--personnel-error)/10 p-4">
+          <p className="text-sm text-(--personnel-error-text)">{error}</p>
         </div>
       ) : null}
 
       <PersonalModuleCard title="Entrées enregistrées">
         {categoriesError && !isLoading && entries.length > 0 ? (
-          <p className="mb-3 text-sm text-[#fbbf24]">
+          <p className="mb-3 text-sm text-(--personnel-alert)">
             Catégories indisponibles : leurs noms ne peuvent pas être affichés sur les entrées.
           </p>
         ) : null}
         {isLoading ? (
-          <p className="text-sm text-[#A7B0C0]">Chargement...</p>
+          <p className="text-sm text-(--personnel-text-secondary)">Chargement...</p>
         ) : entries.length === 0 ? (
           <PersonalEmptyState source="Aucune entrée pour le moment. La première que tu écris apparaîtra ici." />
         ) : (
           <ul className="grid gap-3">
             {entries.map((entry) => (
               <li
-                className="rounded-md border border-[#1D2A44] bg-[#03070B] p-4"
+                className="rounded-md border border-(--personnel-border) bg-(--personnel-page) p-4"
                 key={entry.id}
               >
                 {editingId === entry.id ? (
                   <div className="grid gap-3">
                     <textarea
-                      className="min-h-32 w-full rounded-md border border-[#1D2A44] bg-[#08111A] p-3 text-sm leading-6 text-[#F8FAFC] outline-none transition focus:border-[#39E6D0]/60"
+                      className="min-h-32 w-full rounded-md border border-(--personnel-border) bg-(--personnel-card) p-3 text-sm leading-6 text-(--personnel-text) outline-none transition focus:border-(--personnel-accent)/60"
                       onChange={(event) => setEditingValue(event.target.value)}
                       value={editingValue}
                     />
@@ -707,7 +707,7 @@ export function PersonalJournalPanel() {
                     />
                     <div className="flex flex-wrap gap-2">
                       <button
-                        className="rounded-md border border-[#39E6D0]/60 bg-[#39E6D0]/15 px-3 py-1.5 text-sm font-semibold text-[#39E6D0] transition hover:bg-[#39E6D0]/25 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="rounded-md border border-(--personnel-accent)/60 bg-(--personnel-accent)/15 px-3 py-1.5 text-sm font-semibold text-(--personnel-accent) transition hover:bg-(--personnel-accent)/25 disabled:cursor-not-allowed disabled:opacity-40"
                         disabled={isSubmitting || !parseJournalContentValue(editingValue).ok}
                         onClick={() => saveEdit(entry.id)}
                         type="button"
@@ -715,7 +715,7 @@ export function PersonalJournalPanel() {
                         Enregistrer
                       </button>
                       <button
-                        className="rounded-md border border-[#1D2A44] bg-[#08111A] px-3 py-1.5 text-sm font-semibold text-[#A7B0C0] transition hover:text-[#F8FAFC]"
+                        className="rounded-md border border-(--personnel-border) bg-(--personnel-card) px-3 py-1.5 text-sm font-semibold text-(--personnel-text-secondary) transition hover:text-(--personnel-text)"
                         onClick={() => {
                           setEditingId(null);
                           setEditingValue("");
@@ -731,12 +731,12 @@ export function PersonalJournalPanel() {
                   </div>
                 ) : (
                   <div className="grid gap-3">
-                    <p className="whitespace-pre-wrap text-sm leading-6 text-[#F8FAFC]">
+                    <p className="whitespace-pre-wrap text-sm leading-6 text-(--personnel-text)">
                       {entry.content}
                     </p>
                     <JournalCategoryTags categories={categories} categoryIds={entry.categoryIds} />
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <p className="text-xs text-[#64748b]">
+                      <p className="text-xs text-(--personnel-text-muted)">
                         {formatJournalTimestamp(entry.createdAt)}
                         {entry.mood !== null ? ` · humeur ${entry.mood}/5` : ""}
                         {entry.updatedAt !== entry.createdAt
@@ -746,11 +746,11 @@ export function PersonalJournalPanel() {
                       <div className="flex flex-wrap items-center gap-2">
                         {confirmingDeleteId === entry.id ? (
                           <>
-                            <span className="text-sm text-[#fbbf24]">
+                            <span className="text-sm text-(--personnel-alert)">
                               Confirmer l&apos;archivage ?
                             </span>
                             <button
-                              className="rounded-md border border-[#f87171]/50 bg-[#f87171]/15 px-3 py-1.5 text-sm font-semibold text-[#fecaca] transition hover:bg-[#f87171]/25 disabled:cursor-not-allowed disabled:opacity-40"
+                              className="rounded-md border border-(--personnel-error)/50 bg-(--personnel-error)/15 px-3 py-1.5 text-sm font-semibold text-(--personnel-error-text) transition hover:bg-(--personnel-error)/25 disabled:cursor-not-allowed disabled:opacity-40"
                               disabled={isSubmitting}
                               onClick={() => confirmDelete(entry.id)}
                               type="button"
@@ -758,7 +758,7 @@ export function PersonalJournalPanel() {
                               Archiver
                             </button>
                             <button
-                              className="rounded-md border border-[#1D2A44] bg-[#08111A] px-3 py-1.5 text-sm font-semibold text-[#A7B0C0] transition hover:text-[#F8FAFC]"
+                              className="rounded-md border border-(--personnel-border) bg-(--personnel-card) px-3 py-1.5 text-sm font-semibold text-(--personnel-text-secondary) transition hover:text-(--personnel-text)"
                               onClick={() => setConfirmingDeleteId(null)}
                               type="button"
                             >
@@ -768,7 +768,7 @@ export function PersonalJournalPanel() {
                         ) : (
                           <>
                             <button
-                              className="rounded-md border border-[#1D2A44] bg-[#08111A] px-3 py-1.5 text-sm font-semibold text-[#A7B0C0] transition hover:border-[#39E6D0]/40 hover:text-[#F8FAFC]"
+                              className="rounded-md border border-(--personnel-border) bg-(--personnel-card) px-3 py-1.5 text-sm font-semibold text-(--personnel-text-secondary) transition hover:border-(--personnel-accent)/40 hover:text-(--personnel-text)"
                               onClick={() => {
                                 setEditingId(entry.id);
                                 setEditingValue(entry.content);
@@ -781,7 +781,7 @@ export function PersonalJournalPanel() {
                               Modifier
                             </button>
                             <button
-                              className="rounded-md border border-[#1D2A44] bg-[#08111A] px-3 py-1.5 text-sm font-semibold text-[#A7B0C0] transition hover:border-[#f87171]/50 hover:text-[#fecaca]"
+                              className="rounded-md border border-(--personnel-border) bg-(--personnel-card) px-3 py-1.5 text-sm font-semibold text-(--personnel-text-secondary) transition hover:border-(--personnel-error)/50 hover:text-(--personnel-error-text)"
                               onClick={() => {
                                 setConfirmingDeleteId(entry.id);
                                 setEditingId(null);
@@ -810,7 +810,7 @@ export function PersonalJournalPanel() {
       {archivedCount > 0 || showArchived ? (
         <div className="grid gap-3">
           <button
-            className="justify-self-start rounded-md border border-[#1D2A44] bg-[#08111A] px-3 py-1.5 text-sm font-semibold text-[#A7B0C0] transition hover:border-[#39E6D0]/40 hover:text-[#F8FAFC]"
+            className="justify-self-start rounded-md border border-(--personnel-border) bg-(--personnel-card) px-3 py-1.5 text-sm font-semibold text-(--personnel-text-secondary) transition hover:border-(--personnel-accent)/40 hover:text-(--personnel-text)"
             onClick={() => (showArchived ? setShowArchived(false) : openArchives())}
             type="button"
           >
@@ -820,18 +820,18 @@ export function PersonalJournalPanel() {
           {showArchived ? (
             <PersonalModuleCard title="Archives">
               {isLoadingArchived ? (
-                <p className="text-sm text-[#A7B0C0]">Chargement...</p>
+                <p className="text-sm text-(--personnel-text-secondary)">Chargement...</p>
               ) : archivedEntries.length === 0 ? (
                 <PersonalEmptyState source="Aucune entrée archivée." />
               ) : (
                 <ul className="grid gap-3">
                   {archivedEntries.map((entry) => (
                     <li
-                      className="rounded-md border border-dashed border-[#1D2A44] bg-[#03070B] p-4"
+                      className="rounded-md border border-dashed border-(--personnel-border) bg-(--personnel-page) p-4"
                       key={entry.id}
                     >
                       <div className="grid gap-3">
-                        <p className="whitespace-pre-wrap text-sm leading-6 text-[#A7B0C0]">
+                        <p className="whitespace-pre-wrap text-sm leading-6 text-(--personnel-text-secondary)">
                           {entry.content}
                         </p>
                         {/* Lecture seule dans les archives, comme le reste de
@@ -842,13 +842,13 @@ export function PersonalJournalPanel() {
                           muted
                         />
                         <div className="flex flex-wrap items-center justify-between gap-3">
-                          <p className="text-xs text-[#64748b]">
+                          <p className="text-xs text-(--personnel-text-muted)">
                             Archivée le {formatJournalTimestamp(entry.archivedAt)}
                             {entry.mood !== null ? ` · humeur ${entry.mood}/5` : ""}
                           </p>
                           <div className="flex flex-wrap gap-2">
                             <button
-                              className="rounded-md border border-[#39E6D0]/60 bg-[#39E6D0]/15 px-3 py-1.5 text-sm font-semibold text-[#39E6D0] transition hover:bg-[#39E6D0]/25 disabled:cursor-not-allowed disabled:opacity-40"
+                              className="rounded-md border border-(--personnel-accent)/60 bg-(--personnel-accent)/15 px-3 py-1.5 text-sm font-semibold text-(--personnel-accent) transition hover:bg-(--personnel-accent)/25 disabled:cursor-not-allowed disabled:opacity-40"
                               disabled={isSubmitting}
                               onClick={() => restoreEntry(entry.id)}
                               type="button"
@@ -856,7 +856,7 @@ export function PersonalJournalPanel() {
                               Restaurer
                             </button>
                             <button
-                              className="rounded-md border border-[#f87171]/50 bg-[#f87171]/10 px-3 py-1.5 text-sm font-semibold text-[#fecaca] transition hover:bg-[#f87171]/20 disabled:cursor-not-allowed disabled:opacity-40"
+                              className="rounded-md border border-(--personnel-error)/50 bg-(--personnel-error)/10 px-3 py-1.5 text-sm font-semibold text-(--personnel-error-text) transition hover:bg-(--personnel-error)/20 disabled:cursor-not-allowed disabled:opacity-40"
                               disabled={isSubmitting}
                               onClick={() => setConfirmingPermanentId(entry.id)}
                               type="button"
@@ -871,15 +871,15 @@ export function PersonalJournalPanel() {
                             souvent pareil, le texte seul ne suffit pas a
                             identifier la cible. */}
                         {confirmingPermanentId === entry.id ? (
-                          <div className="grid gap-3 rounded-md border border-[#f87171]/40 bg-[#f87171]/10 p-3">
+                          <div className="grid gap-3 rounded-md border border-(--personnel-error)/40 bg-(--personnel-error)/10 p-3">
                             <div>
-                              <p className="text-sm font-semibold text-[#fecaca]">
+                              <p className="text-sm font-semibold text-(--personnel-error-text)">
                                 Supprimer définitivement cette entrée ?
                               </p>
-                              <p className="mt-1 text-sm italic leading-6 text-[#fecaca]">
+                              <p className="mt-1 text-sm italic leading-6 text-(--personnel-error-text)">
                                 « {erasurePreview(entry.content)} »
                               </p>
-                              <p className="mt-1 text-xs text-[#fecaca]/80">
+                              <p className="mt-1 text-xs text-(--personnel-error-text)/80">
                                 Archivée le {formatJournalTimestamp(entry.archivedAt)}
                                 {entry.mood !== null ? ` · humeur ${entry.mood}/5` : ""}
                               </p>
@@ -887,7 +887,7 @@ export function PersonalJournalPanel() {
                                   et la phrase dit que seule la liaison part —
                                   pas la categorie. */}
                               {selectedCategories(categories, entry.categoryIds).length > 0 ? (
-                                <p className="mt-1 text-xs text-[#fecaca]/80">
+                                <p className="mt-1 text-xs text-(--personnel-error-text)/80">
                                   Catégories :{" "}
                                   {selectedCategories(categories, entry.categoryIds)
                                     .map((category) => category.name)
@@ -896,14 +896,14 @@ export function PersonalJournalPanel() {
                                 </p>
                               ) : null}
                             </div>
-                            <p className="text-sm leading-6 text-[#fecaca]">
+                            <p className="text-sm leading-6 text-(--personnel-error-text)">
                               Cette entrée sera définitivement supprimée. Il n&apos;y a pas de
                               corbeille et aucune sauvegarde n&apos;existe. Les autres
                               éléments archivés ne sont pas touchés.
                             </p>
                             <div className="flex flex-wrap gap-2">
                               <button
-                                className="rounded-md border border-[#f87171]/50 bg-[#f87171]/15 px-3 py-1.5 text-sm font-semibold text-[#fecaca] transition hover:bg-[#f87171]/25 disabled:cursor-not-allowed disabled:opacity-40"
+                                className="rounded-md border border-(--personnel-error)/50 bg-(--personnel-error)/15 px-3 py-1.5 text-sm font-semibold text-(--personnel-error-text) transition hover:bg-(--personnel-error)/25 disabled:cursor-not-allowed disabled:opacity-40"
                                 disabled={isSubmitting}
                                 onClick={() => permanentlyDeleteEntry(entry.id)}
                                 type="button"
@@ -911,7 +911,7 @@ export function PersonalJournalPanel() {
                                 {isSubmitting ? "Suppression..." : "Confirmer"}
                               </button>
                               <button
-                                className="rounded-md border border-[#1D2A44] bg-[#08111A] px-3 py-1.5 text-sm font-semibold text-[#A7B0C0] transition hover:text-[#F8FAFC]"
+                                className="rounded-md border border-(--personnel-border) bg-(--personnel-card) px-3 py-1.5 text-sm font-semibold text-(--personnel-text-secondary) transition hover:text-(--personnel-text)"
                                 disabled={isSubmitting}
                                 onClick={() => setConfirmingPermanentId(null)}
                                 type="button"

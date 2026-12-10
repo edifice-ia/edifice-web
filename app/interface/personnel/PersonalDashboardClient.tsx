@@ -283,10 +283,11 @@ function formatEventDay(value: string | null) {
   }).format(new Date(value));
 }
 
-// Memes trois etats honnetes que CalendarTodayCard cote Cockpit
-// (non connecte / erreur / vide), adaptes au style local du module Personnel
-// (PersonalModuleCard, PersonalEmptyState) : cf. 06_Modules.md, ce module ne
-// doit pas etre harmonise avec les conventions components/cockpit.
+// Memes trois etats que CalendarTodayCard cote Cockpit (erreur / non connecte
+// / vide), adaptes au style local du module Personnel (PersonalModuleCard,
+// PersonalEmptyState) : cf. 06_Modules.md, ce module ne doit pas etre harmonise
+// avec les conventions components/cockpit. Difference d'ordre : ici l'erreur
+// est testee en premier ; CalendarTodayCard teste encore la connexion d'abord.
 export function PersonalCalendarCard({
   calendar,
   emptyLabel,
@@ -298,6 +299,20 @@ export function PersonalCalendarCard({
   showDay?: boolean;
   title: string;
 }) {
+  // L'erreur passe AVANT l'absence de connexion : quand l'etat OAuth n'a pas pu
+  // etre lu (configuration serveur manquante, base injoignable), la lecture
+  // renvoie connected: false ET readError. Tester connected d'abord affichait
+  // « Connecte Google Calendar », une invitation trompeuse.
+  if (calendar.readError) {
+    return (
+      <PersonalModuleCard title={title}>
+        <div className="rounded-md border border-(--personnel-error)/40 bg-(--personnel-error)/10 p-4">
+          <p className="text-sm text-(--personnel-error-text)">{calendar.readError}</p>
+        </div>
+      </PersonalModuleCard>
+    );
+  }
+
   if (!calendar.connected) {
     return (
       <PersonalModuleCard title={title}>
@@ -314,16 +329,6 @@ export function PersonalCalendarCard({
           >
             Connecter Google Calendar
           </Link>
-        </div>
-      </PersonalModuleCard>
-    );
-  }
-
-  if (calendar.readError) {
-    return (
-      <PersonalModuleCard title={title}>
-        <div className="rounded-md border border-(--personnel-error)/40 bg-(--personnel-error)/10 p-4">
-          <p className="text-sm text-(--personnel-error-text)">{calendar.readError}</p>
         </div>
       </PersonalModuleCard>
     );

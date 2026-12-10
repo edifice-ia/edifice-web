@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { useEffect, useId, useState } from "react";
+import { logout } from "@/app/login/actions";
 
 // Barre de navigation basse du pole Personnel, sous lg uniquement (DEC-017,
 // etape 3). Quatre onglets directs et une entree « Plus » qui ouvre les autres.
 // Le composant ne connait pas la liste des onglets : le dashboard la lui
 // transmet, pour qu'il n'existe qu'une seule enumeration des onglets du pole.
 // Il ne fait que changer l'onglet actif, par le meme `onSelect` que les onglets
-// desktop : aucune donnee n'est lue ni ecrite ici.
+// desktop, et proposer la deconnexion par l'action serveur partagee `logout` :
+// aucune donnee n'est lue ni ecrite ici.
 
 export type PersonalMobileNavItem<T extends string> = {
   id: T;
@@ -97,6 +99,21 @@ export function PersonalMobileNav<T extends string>({
             >
               Retour au cockpit
             </Link>
+            {/*
+              Sous lg, l'en-tete public et le bandeau de session, qui portent
+              les deux boutons de deconnexion du cockpit, sont masques sur cette
+              page (HideBelowLgOnPersonnel). Meme action serveur `logout`
+              (app/login/actions.ts), sans logique d'authentification propre :
+              ce composant ne lit ni n'ecrit aucune donnee.
+            */}
+            <form action={logout} className="mt-2">
+              <button
+                className="flex min-h-12 w-full items-center justify-center rounded-md border border-(--personnel-border) px-3 text-base font-semibold text-(--personnel-text-secondary)"
+                type="submit"
+              >
+                Se déconnecter
+              </button>
+            </form>
           </div>
         </>
       ) : null}

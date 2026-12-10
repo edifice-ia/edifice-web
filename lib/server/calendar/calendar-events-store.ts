@@ -4,6 +4,28 @@ import type { CockpitCalendarTodayState } from "@/types/cockpit";
 
 const DEFAULT_CALENDAR_ID = "primary";
 
+// Message montre quand la lecture echoue faute de configuration serveur (URL
+// Supabase ou cle service-role absente de l'environnement). Il ne doit jamais
+// se confondre avec l'absence de connexion Google : dans ce cas, rien ne sert
+// de reconnecter son compte, c'est le deploiement qu'il faut corriger.
+const CALENDAR_SERVER_CONFIG_ERROR =
+  "Configuration serveur incomplète, contacte l'administrateur.";
+
+// Reprend la condition de getSupabaseAdminClient (lib/server/oauth/token-store.ts),
+// qui leve une erreur quand SUPABASE_URL ou SUPABASE_SERVICE_ROLE_KEY manque.
+// Seule la presence est testee, jamais la valeur. Dupliquee ici plutot
+// qu'exportee de token-store, pour ne pas modifier le module qui manipule les
+// jetons OAuth. LES DEUX CONDITIONS DOIVENT RESTER ALIGNEES : si
+// getSupabaseAdminClient change de variables (par exemple un repli sur
+// NEXT_PUBLIC_SUPABASE_URL), cette fonction doit changer avec elle, sinon un
+// echec de configuration serait annonce comme une erreur de lecture, ou
+// l'inverse.
+function isOAuthTokenStorageConfigured() {
+  return Boolean(
+    process.env.SUPABASE_URL?.trim() && process.env.SUPABASE_SERVICE_ROLE_KEY?.trim(),
+  );
+}
+
 let personalClient: SupabaseClient | null = null;
 
 function getPersonalClient() {
@@ -167,10 +189,26 @@ export async function readCalendarEventsForParisRange({
   days?: number;
   now?: Date;
 } = {}): Promise<CockpitCalendarTodayState> {
-  const tokenStatus = await getOAuthTokenStatus("calendar").catch(() => null);
-  const connected = Boolean(tokenStatus?.present);
+  // Un echec de lecture de l'etat OAuth n'est PAS une absence de connexion :
+  // auparavant, `.catch(() => null)` le transformait en `connected: false`
+  // sans erreur, et l'interface invitait a connecter Google alors que le
+  // probleme etait cote serveur. `connected` reste false — la connexion n'a pas
+  // pu etre verifiee —, mais `readError` porte la cause. Seul le cas
+  // « lecture reussie, aucun jeton » renvoie `readError: null`.
+  let tokenPresent: boolean;
+  try {
+    tokenPresent = (await getOAuthTokenStatus("calendar")).present;
+  } catch {
+    return {
+      connected: false,
+      events: [],
+      readError: isOAuthTokenStorageConfigured()
+        ? "Lecture de la connexion Google Calendar impossible côté serveur."
+        : CALENDAR_SERVER_CONFIG_ERROR,
+    };
+  }
 
-  if (!connected) {
+  if (!tokenPresent) {
     return { connected: false, events: [], readError: null };
   }
 
@@ -183,9 +221,9 @@ export async function readCalendarEventsForParisRange({
     supabase = getPersonalClient();
   } catch {
     return {
-      connected,
+      connected: tokenPresent,
       events: [],
-      readError: "Configuration Supabase serveur absente.",
+      readError: CALENDAR_SERVER_CONFIG_ERROR,
     };
   }
   const { data, error } = await supabase
@@ -199,14 +237,14 @@ export async function readCalendarEventsForParisRange({
 
   if (error) {
     return {
-      connected,
+      connected: tokenPresent,
       events: [],
       readError: `Lecture personal_calendar_events impossible: ${error.message}`,
     };
   }
 
   return {
-    connected,
+    connected: tokenPresent,
     events: (data ?? []).map(mapReadRowToEvent),
     readError: null,
   };

@@ -100,13 +100,14 @@ export function PersonalMobileNav<T extends string>({
               Retour au cockpit
             </Link>
             {/*
-              Acces depuis le telephone aux reglages du pole, dont la carte
-              « Partage avec l'IA » (DEC-018), dans l'onglet Personnel de
-              Reglages. L'ecran s'ouvre sur son premier onglet.
+              Acces depuis le telephone aux reglages du pole : page dediee qui
+              ne rend que la carte « Partage avec l'IA » (DEC-018). L'ecran
+              Reglages du cockpit s'ouvrait sur « General », avec une barre
+              d'onglets trop etroite pour le telephone.
             */}
             <Link
               className="mt-2 flex min-h-12 items-center justify-center rounded-md border border-(--personnel-border) px-3 text-base font-semibold text-(--personnel-text-secondary)"
-              href="/interface/settings"
+              href="/interface/personnel/reglages"
             >
               Réglages
             </Link>

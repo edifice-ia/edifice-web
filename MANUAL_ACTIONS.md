@@ -53,6 +53,54 @@ Exemple de rédaction du champ « Pourquoi c'est manuel » (formulations attendu
 
 <!-- Les entrées `pending` vont ici, les plus récentes en haut. -->
 
+### 2026-12-11 — Exécuter la migration des interrupteurs de partage avec l'IA (`personal_data_switches`)
+
+**Statut** : `pending`
+
+**Pourquoi c'est manuel** : la migration crée une table, des droits (`REVOKE`, `GRANT`) et des règles RLS dans la base de production. L'agent n'applique pas de migration de sécurité en base : son exécution passe par le SQL Editor Supabase, sous la main du porteur du projet.
+
+**Bloque** : l'enregistrement des choix de la carte « Partage avec l'IA » (Réglages > Personnel). En attendant, l'écran annonce le réglage indisponible et les six catégories valent leur défaut, désactivées. Ne bloque aucune autre fonction.
+
+**Étapes** :
+
+1. Ouvrir https://supabase.com/dashboard , choisir le projet de production d'Édifice (celui où les migrations Personnel ont déjà été appliquées), puis le menu **SQL Editor**.
+2. Coller **tout** le contenu de `supabase/migrations/20261211100000_create_personal_data_switches.sql`, tel quel, puis **Run**.
+3. Lancer la requête de vérification ci-dessous et comparer au résultat attendu.
+
+```sql
+-- 1. La table existe, avec RLS active
+select relname, relrowsecurity
+from pg_class
+where oid = 'public.personal_data_switches'::regclass;
+-- attendu : personal_data_switches | true
+
+-- 2. Droits : authenticated n'a que SELECT, INSERT, UPDATE ; anon n'a rien
+select grantee, privilege_type
+from information_schema.role_table_grants
+where table_schema = 'public'
+  and table_name = 'personal_data_switches'
+  and grantee in ('anon', 'authenticated')
+order by grantee, privilege_type;
+-- attendu : exactement trois lignes, authenticated | INSERT, SELECT, UPDATE
+
+-- 3. Policies : trois, limitees au proprietaire, aucune pour DELETE
+select policyname, cmd, roles, qual, with_check
+from pg_policies
+where schemaname = 'public' and tablename = 'personal_data_switches'
+order by policyname;
+-- attendu : insert_own (INSERT), select_own (SELECT), update_own (UPDATE),
+-- roles {authenticated}, conditions (user_id = auth.uid())
+
+-- 4. Contrainte de categorie
+select conname, pg_get_constraintdef(oid)
+from pg_constraint
+where conrelid = 'public.personal_data_switches'::regclass and contype = 'c';
+-- attendu : personal_data_switches_category_known, avec les six valeurs
+-- habits, tasks, notes, calendar, sport, health
+```
+
+**Vérification** : les quatre résultats correspondent aux attendus. Tout écart — un `DELETE`, un droit pour `anon`, une policy en trop — est à signaler avant usage. Ensuite, dans l'application : Réglages > Personnel, la carte « Partage avec l'IA » ne montre plus l'avertissement « Réglage indisponible », une bascule changée reste dans son nouvel état après rechargement de la page.
+
 ### 2026-08-01 — Vérifier si la review TikTok est terminée, et durcir `/api/oauth/tiktok/status` si oui
 
 **Statut** : `pending`

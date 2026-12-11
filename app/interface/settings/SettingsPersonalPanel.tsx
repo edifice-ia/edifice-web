@@ -8,6 +8,7 @@ import {
   type ErasableModuleSummary,
   type ErasureModuleResult,
 } from "@/lib/personal/data-erasure";
+import { SettingsPersonalDataSwitches } from "./SettingsPersonalDataSwitches";
 
 type Step = "select" | "confirm" | "done";
 
@@ -156,7 +157,12 @@ export function SettingsPersonalPanel() {
     }
   }
 
+  // « Partage avec l'IA » vient en premier et reste une carte distincte : ses
+  // bascules ne suppriment rien, et ne doivent pas se lire comme une partie du
+  // geste destructeur qui suit, encadre de son bandeau ambre.
   return (
+    <div className="grid gap-6">
+    <SettingsPersonalDataSwitches />
     <section className="grid gap-4 rounded-md border-2 border-[#f59e0b]/50 bg-[#0B1420] p-5">
       <div className="rounded-md border border-[#f59e0b]/40 bg-[#f59e0b]/10 px-4 py-3">
         <p className="text-sm font-semibold text-[#fbbf24]">
@@ -365,5 +371,6 @@ export function SettingsPersonalPanel() {
         </div>
       ) : null}
     </section>
+    </div>
   );
 }

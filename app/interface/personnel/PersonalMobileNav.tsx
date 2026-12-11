@@ -100,6 +100,17 @@ export function PersonalMobileNav<T extends string>({
               Retour au cockpit
             </Link>
             {/*
+              Acces depuis le telephone aux reglages du pole, dont la carte
+              « Partage avec l'IA » (DEC-018), dans l'onglet Personnel de
+              Reglages. L'ecran s'ouvre sur son premier onglet.
+            */}
+            <Link
+              className="mt-2 flex min-h-12 items-center justify-center rounded-md border border-(--personnel-border) px-3 text-base font-semibold text-(--personnel-text-secondary)"
+              href="/interface/settings"
+            >
+              Réglages
+            </Link>
+            {/*
               Sous lg, l'en-tete public et le bandeau de session, qui portent
               les deux boutons de deconnexion du cockpit, sont masques sur cette
               page (HideBelowLgOnPersonnel). Meme action serveur `logout`

@@ -557,6 +557,43 @@ Fichiers liés :
 - `lib/server/personal`
 - `knowledge/Documentation-Technique-Code/03_Decisions.md`
 
+### DEC-018 - Interrupteurs de partage avec l'IA par catégorie de données du pôle Personnel
+
+Date : 2026-12-11  
+Statut : actif — plan validé par Vincent, porteur du projet, le 2026-12-11. Migration `20261211100000` **à exécuter à la main** (`MANUAL_ACTIONS.md`).
+
+Contexte : [DEC-017](#dec-017---reprise-du-pôle-personnel-en-version-mobile--academy-mis-en-pause) (c) impose des interrupteurs par catégorie de données avant la première fonction IA, la santé désactivée par défaut côté serveur, et qu'aucune donnée ne parte vers un modèle sans l'interrupteur de sa catégorie. Aucun réglage n'existait pour Personnel : `user_preferences` ne porte que des préférences du cockpit, lues par la clé service-role et relues par aucun module. [11-modularite-configuration.md](../Documentation-Strategique/Markdown/11-modularite-configuration.md) définit un autre geste, « Désactiver », qui coupe synchronisation et affichage mais laisse l'historique lisible par l'IA : ce n'est pas celui de DEC-017.
+
+Décision :
+
+1. **Sens de l'interrupteur, retenu tel quel** : une catégorie désactivée reste visible et utilisable dans l'application, mais aucune donnée de cette catégorie ne part vers un modèle. Aucune suppression, aucune coupure de synchronisation, aucun masquage.
+2. **Six catégories** : `habits`, `tasks`, `notes`, `calendar`, `sport`, `health`. **Toutes désactivées par défaut, santé comprise** : rien ne part vers un modèle sans un geste explicite. Le défaut vit dans le code serveur (`lib/personal/data-switches.ts`) ; l'absence de ligne en base le vaut.
+3. **Journal et Objectifs n'ont pas de catégorie**, et sont donc toujours refusés. Plus largement, toute source sans catégorie est refusée : la correspondance table → catégorie est une liste blanche.
+4. **Stockage dédié** : table `personal_data_switches`, une ligne par catégorie choisie, clé `(user_id, category)`, RLS propriétaire seul, `revoke` avant `grant`, aucun `DELETE`. Client de session, jamais la clé service-role. `user_preferences` n'est pas réutilisée.
+5. **Point d'application unique** : `requirePersonalDataCategories(userId, categories)` (`lib/server/personal/data-switches-store.ts`), qui lève `PersonalDataCategoryDisabledError` pour toute catégorie désactivée, inconnue ou sans catégorie. Tout envoi de données Personnel vers un modèle, par le service commun de [DEC-015](#dec-015---le-service-commun-ia-est-multi-fournisseurs-et-multi-modèles--révise-dec-011), doit l'appeler avant l'envoi.
+6. **Interface** : carte « Partage avec l'IA » dans Réglages > Personnel, séparée de « Vider l'historique », et lien « Réglages » dans le panneau « Plus » de la barre mobile.
+
+Ce que cette décision ne fait pas :
+
+- elle ne branche aucune IA : le garde n'a **aucun appelant** aujourd'hui, et l'écran le dit ;
+- elle ne construit pas la couche de configuration de [DEC-009](#dec-009---trois-absences-structurelles-assumées-jusquà-lachèvement-du-pôle-personnel), qui reste reportée (DEC-017 (d)) ;
+- elle ne prévoit pas de lecture sans session : le futur brief IA, qui tourne en cron, demandera une lecture serveur dédiée, à décider à cette étape ;
+- elle ne touche ni la collecte des données (Garmin est inactif), ni « Vider l'historique » (DEC-012).
+
+Conséquences :
+
+- la migration contient `POLICY`, `GRANT` et `REVOKE`, et la route décide d'un droit d'accès : son push suit la règle de relecture humaine de `CLAUDE.md` ;
+- tant que la migration n'est pas exécutée, toutes les catégories valent leur défaut (désactivées) et l'écran l'annonce ;
+- la liste des catégories existe à deux endroits, le code et la contrainte SQL, qui doivent rester alignés.
+
+Fichiers liés :
+
+- `supabase/migrations/20261211100000_create_personal_data_switches.sql`
+- `lib/personal/data-switches.ts`, `lib/server/personal/data-switches-store.ts`
+- `app/api/personal/settings/data-switches/route.ts`
+- `app/interface/settings/SettingsPersonalDataSwitches.tsx`, `app/interface/settings/SettingsPersonalPanel.tsx`, `app/interface/personnel/PersonalMobileNav.tsx`
+- `scripts/personal-data-switches-check.mjs`
+
 ## Décisions à confirmer
 
 - Politique de rétention des assets et rendus vidéo.

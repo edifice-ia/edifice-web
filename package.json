@@ -16,6 +16,7 @@
     "garmin:oauth:check": "node scripts/garmin-oauth-pkce-check.mjs",
     "personal:daily-brief:check": "node scripts/personal-daily-brief-check.mjs",
     "personal:daily-brief:cron:check": "node scripts/personal-daily-brief-cron-check.mjs",
+    "personal:data-switches:check": "node scripts/personal-data-switches-check.mjs",
     "assets:enrich-visuals": "node scripts/enrich-visual-assets.mjs",
     "assets:enrich-visuals:check-urls": "node scripts/enrich-visual-assets.mjs --check-urls",
     "assets:enrich-visuals:dry-run": "node scripts/enrich-visual-assets.mjs --dry-run",

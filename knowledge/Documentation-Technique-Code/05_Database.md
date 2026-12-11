@@ -58,6 +58,7 @@ Tables créées ou visibles dans les migrations :
 - `personal_goals`
 - `personal_data_erasure_log`
 - `personal_item_erasure_log`
+- `personal_data_switches`
 - `video_render_jobs`
 - `short_video_schedules`
 - `user_preferences`
@@ -156,6 +157,8 @@ Deux choix de conception y sont délibérés :
 Une entrée est écrite **par table effectivement vidée, et non par module** : un module à deux tables comme Habitudes produit deux entrées portant le même `module` et deux `table_name` distincts. C'est le sens de la colonne `table_name`, et c'est ce qui permet au journal de dire combien de réalisations sont parties avec les habitudes — le plus gros des deux volumes, qu'une entrée unique par module aurait tu.
 
 Le geste qui écrit ces entrées vise **un module à la fois** : `POST /api/personal/settings/erase` accepte `module` et non `modules`. Un effacement ne peut donc jamais produire d'entrées pour deux modules différents dans la même requête, et l'ordre d'écriture au sein d'un module est celui de la suppression — les tables dépendantes d'abord, la principale ensuite.
+
+`personal_data_switches` (migration `20261211100000`, **à exécuter à la main**, voir `MANUAL_ACTIONS.md`) porte les interrupteurs de partage avec l'IA du pôle ([Décisions](./03_Decisions.md) DEC-018). Une ligne par catégorie choisie : `user_id` (non nullable, `auth.users`), `category` (contrainte `personal_data_switches_category_known` : `habits`, `tasks`, `notes`, `calendar`, `sport`, `health`), `enabled`, `created_at`, `updated_at` (déclencheur). Clé primaire `(user_id, category)`. **L'absence de ligne vaut le défaut tenu dans le code** (`lib/personal/data-switches.ts`) : les six catégories désactivées, santé comprise. Droits : `revoke all … from anon, authenticated` **avant** `grant select, insert, update … to authenticated` ; **aucun `DELETE`**, ni privilège ni policy ; trois policies limitées au propriétaire (`user_id = auth.uid()`). Store en client de session : RLS est le garde réel, sans clé service-role.
 
 ### Academy
 

@@ -7,6 +7,7 @@ Dernière mise à jour : 2026-11-24
 
 - [Rôle du document](#rôle-du-document)
 - [Format](#format)
+- [2026-12-11 (Personnel : interrupteurs de partage avec l'IA)](#2026-12-11-personnel--interrupteurs-de-partage-avec-lia)
 - [2026-11-27 (Academy : migration des colonnes fichiers des ressources)](#2026-11-27-academy--migration-des-colonnes-fichiers-des-ressources)
 - [2026-11-27 (Academy : ressources pédagogiques, création, archivage, restauration)](#2026-11-27-academy--ressources-pédagogiques-création-archivage-restauration)
 - [2026-11-27 (Academy : migration des ressources pédagogiques)](#2026-11-27-academy--migration-des-ressources-pédagogiques)
@@ -94,6 +95,30 @@ Chaque entrée devrait préciser :
 - fichiers liés ;
 - impact ;
 - action de suivi si nécessaire.
+
+## 2026-12-11 (Personnel : interrupteurs de partage avec l'IA)
+
+Type : produit, base de données, sécurité
+
+Résumé : application de DEC-017 (c), décidée en DEC-018. Six interrupteurs de partage avec l'IA, un par catégorie de données du pôle Personnel (habitudes, tâches, notes, calendrier, sport, santé), **tous désactivés par défaut, santé comprise**. Sens unique : une catégorie désactivée reste visible et utilisable, mais aucune de ses données ne part vers un modèle ; rien n'est supprimé, coupé ni masqué. Journal et Objectifs n'ont pas de catégorie et sont toujours refusés.
+
+- Table `personal_data_switches`, migration `20261211100000`, **à exécuter à la main** : `revoke` avant `grant`, aucun `DELETE`, RLS propriétaire seul.
+- Point d'application unique `requirePersonalDataCategories`, qui lève `PersonalDataCategoryDisabledError`. **Aucun appelant** : aucune IA n'est branchée.
+- Route `GET`/`PUT /api/personal/settings/data-switches`, garde `authorizeCockpitApiAccess()`, validation stricte.
+- Carte « Partage avec l'IA » dans Réglages > Personnel, séparée de « Vider l'historique » ; lien « Réglages » dans le panneau « Plus » de la barre mobile.
+- Script `npm run personal:data-switches:check`, sans base.
+
+Fichiers liés :
+
+- `supabase/migrations/20261211100000_create_personal_data_switches.sql`
+- `lib/personal/data-switches.ts`, `lib/server/personal/data-switches-store.ts`, `app/api/personal/settings/data-switches/route.ts`
+- `app/interface/settings/SettingsPersonalDataSwitches.tsx`, `SettingsPersonalPanel.tsx`, `app/interface/personnel/PersonalMobileNav.tsx`
+- `scripts/personal-data-switches-check.mjs`, `package.json`
+- `knowledge/Documentation-Technique-Code/03_Decisions.md` (DEC-018), `05_Database.md`, `06_Modules.md`, `MANUAL_ACTIONS.md`
+
+Impact : aucun effet visible tant qu'aucune IA n'est branchée. Avant l'exécution de la migration, l'écran annonce le réglage indisponible et toutes les catégories restent désactivées.
+
+Action de suivi : exécuter la migration (`MANUAL_ACTIONS.md`), puis vérifier le refus et l'acceptation par un compte réel. À l'étape du brief IA, décider de la lecture sans session.
 
 ## 2026-11-27 (Academy : migration des colonnes fichiers des ressources)
 

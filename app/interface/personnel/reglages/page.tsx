@@ -21,9 +21,13 @@ export const metadata: Metadata = {
   title: "Réglages du Personnel - L'Édifice",
 };
 
+// Espace de bas de page sous lg : un bouton flottant en bas d'ecran
+// recouvrait la fin de la carte sur telephone. La marge suffit a laisser la
+// derniere bascule entierement visible et touchable ; elle tombe a zero au
+// dessus de lg.
 export default function PersonnelReglagesPage() {
   return (
-    <div className={`${styles.theme} grid gap-4`}>
+    <div className={`${styles.theme} grid gap-4 pb-28 lg:pb-0`}>
       <div className="sticky top-0 z-20 -mx-4 flex items-center justify-between gap-3 border-b border-(--personnel-border) bg-(--personnel-bar)/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:static lg:mx-0 lg:rounded-lg lg:border lg:px-5">
         <h1 className="text-lg font-semibold text-(--personnel-text)">Réglages du Personnel</h1>
         <Link
@@ -34,7 +38,7 @@ export default function PersonnelReglagesPage() {
         </Link>
       </div>
 
-      <SettingsPersonalDataSwitches />
+      <SettingsPersonalDataSwitches context="standalone" />
     </div>
   );
 }

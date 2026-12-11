@@ -23,7 +23,17 @@ type SwitchesResponse = {
   storageAvailable?: boolean;
 };
 
-export function SettingsPersonalDataSwitches() {
+// Ou la carte est affichee, pour les textes qui renvoient a autre chose sur
+// l'ecran. « settings » : Reglages > Personnel, ou « Vider l'historique » suit
+// la carte. « standalone » : page /interface/personnel/reglages, qui ne rend
+// que cette carte.
+export type SettingsPersonalDataSwitchesContext = "settings" | "standalone";
+
+export function SettingsPersonalDataSwitches({
+  context = "settings",
+}: {
+  context?: SettingsPersonalDataSwitchesContext;
+} = {}) {
   const [switches, setSwitches] = useState<PersonalDataSwitchState[] | null>(null);
   const [storageAvailable, setStorageAvailable] = useState(true);
   const [pendingCategory, setPendingCategory] = useState<PersonalDataCategory | null>(null);
@@ -106,8 +116,10 @@ export function SettingsPersonalDataSwitches() {
             Ces réglages s&apos;appliqueront à la première.
           </li>
           <li>
-            <strong className="text-[#F8FAFC]">Désactiver ne supprime aucune donnée.</strong> Pour
-            supprimer, utilise « Vider l&apos;historique » ci-dessous.
+            <strong className="text-[#F8FAFC]">Désactiver ne supprime aucune donnée.</strong>{" "}
+            {context === "standalone"
+              ? "Pour supprimer des données, utilise « Vider l'historique » dans Réglages > Personnel, sur ordinateur."
+              : "Pour supprimer, utilise « Vider l'historique » ci-dessous."}
           </li>
           <li>Toutes les catégories sont désactivées par défaut, santé comprise.</li>
           <li>Journal et Objectifs n&apos;ont pas de catégorie : ils ne sont jamais partagés.</li>
